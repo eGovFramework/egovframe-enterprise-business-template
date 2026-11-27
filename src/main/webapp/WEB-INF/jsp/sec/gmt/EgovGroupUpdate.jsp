@@ -169,9 +169,10 @@ function fncGroupDelete() {
                                 </div>
 
 								<!-- 목록/저장버튼  -->
+                                <%-- 수정/삭제 버튼은 등록자 본인(isRegister)에게만 노출 --%>
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
-                                    	<c:if test="${registerFlag == 'UPDATE'}">
+                                    	<c:if test="${registerFlag == 'UPDATE' and isRegister}">
                                     		<a href="" class="btn btn_blue_46 w_100" onclick="fncGroupDelete()"><spring:message code='button.delete' /></a><!-- 삭제 -->
                                     	</c:if>
                                     </div>
@@ -180,7 +181,7 @@ function fncGroupDelete() {
                                     	<c:if test="${registerFlag == 'INSERT'}">
                                         	<a href="" class="btn btn_blue_46 w_100" onclick="fncGroupInsert()"><spring:message code='button.save' /></a><!-- 저장 -->
                                         </c:if>
-                                        <c:if test="${registerFlag == 'UPDATE'}">
+                                        <c:if test="${registerFlag == 'UPDATE' and isRegister}">
                                     		<a href="" class="btn btn_blue_46 w_100" onclick="fncGroupUpdate()"><spring:message code='button.save' /></a><!-- 삭제 -->
                                     	</c:if>
                                         <a href="" class="btn btn_blue_46 w_100" onclick="fncSelectGroupList()"><spring:message code='button.list' /></a><!-- 목록 -->

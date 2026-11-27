@@ -223,13 +223,17 @@ function ipValidate() {
 								<!-- 목록/저장버튼  -->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                    	<c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                     	<a href="<c:url value='/uat/uap/removeLoginPolicy.do'/>?emplyrId=<c:out value='${loginPolicyVO.emplyrId}'/>" class="btn btn_skyblue_h46 w_100" onclick="fncLoginPolicyDelete();">
                                     		<spring:message code='button.delete' />
                                     	</a><!-- 삭제 -->
+                                    	</c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="" class="btn btn_blue_46 w_100" onclick="fncLoginPolicyUpdate();"><spring:message code='button.save' /></a><!-- 저장 -->
+                                        </c:if>
                                         <a href="<c:url value='/uat/uap/selectLoginPolicyList.do'/>?pageIndex=<c:out value='${loginPolicyVO.pageIndex}'/>&amp;searchKeyword=<c:out value="${loginPolicyVO.searchKeyword}"/>&amp;searchCondition=<c:out value="${loginPolicyVO.searchCondition}"/>" class="btn btn_blue_46 w_100" onclick="fncSelectLoginPolicyList();">
                                         	<spring:message code='button.list' />
                                         </a><!-- 목록 -->

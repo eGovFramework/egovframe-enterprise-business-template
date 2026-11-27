@@ -34,7 +34,7 @@
 <title>내부업무 사이트 > 내부시스템관리 > 우편번호관리</title>
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
 <meta http-equiv="content-language" content="ko">
-<link type="text/css" rel="stylesheet" href="/css_old/com.css">
+<link type="text/css" rel="stylesheet" href="<c:url value='/css_old/com.css'/>">
 <link href="<c:url value='/css_old/button.css' />" rel="stylesheet" type="text/css">
 <script type="text/javaScript" language="javascript">
 <!--
@@ -176,11 +176,15 @@ function fn_egov_delete_Zip(){
                                 <!-- 목록/저장버튼  -->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_Zip(); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
+                                        </c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_modify_Zip(); return false;"><spring:message code="button.update" /></a><!-- 수정 -->
+                                        </c:if>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_list_Zip(); return false;"><spring:message code="button.list" /></a><!-- 목록 -->
                                     </div>
                                 </div>

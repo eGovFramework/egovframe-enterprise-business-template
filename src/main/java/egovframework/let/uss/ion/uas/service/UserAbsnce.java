@@ -52,6 +52,10 @@ public class UserAbsnce extends ComDefaultVO {
 	 * 등록여부
 	 */
 	private String regYn;	
+	/**
+	 * 최초등록자 ID
+	 */
+	private String frstRegisterId;
 
 	/**
 	 * @return the userId
@@ -124,5 +128,17 @@ public class UserAbsnce extends ComDefaultVO {
 	 */
 	public void setRegYn(String regYn) {
 		this.regYn = regYn;
+	}
+	/**
+	 * @return the frstRegisterId
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+	/**
+	 * @param frstRegisterId the frstRegisterId to set
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
 	}
 }

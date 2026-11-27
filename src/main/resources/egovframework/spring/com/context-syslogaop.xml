@@ -4,16 +4,12 @@
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
 		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd">
 
-	<!--  System Log Aspect -->
+	<!-- 시스템 로그 AOP -->
 	<bean id="logManage" class="egovframework.let.sym.log.clg.service.EgovLoginLogAspect" />
 
 	<aop:config>
 		<aop:aspect id="logManageAspect" ref="logManage">
-		  <!--  로그인 Method -->
-	      <aop:after-returning pointcut="execution(public * egovframework.let.uat.uia.service.EgovLoginService.actionLogin(..))" method="logLogin" returning="loginVO"/>
-	      <!--  로그아웃 Method
-	      <aop:before pointcut="execution(public * egovframework.let.uat.uia.web.EgovLoginController.actionLogout(..))" method="logLogout" />
-	       -->
+	      <!-- 로그인 로그는 EgovLoginSessionSyncFilter 에서 기록 -->
 		</aop:aspect>
 	</aop:config>
 	

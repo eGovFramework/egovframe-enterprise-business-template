@@ -46,4 +46,22 @@ public class ProgrmManageVO {
 	/** 프로그램설명 */
 	private String progrmDc;
 
+	/**
+	 * 최초등록자 ID
+	 */
+	private String frstRegisterId;
+
+	/**
+	 * @return the frstRegisterId
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+
+	/**
+	 * @param frstRegisterId the frstRegisterId to set
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
+	}
 }

@@ -77,4 +77,22 @@ public class RoleManage extends ComDefaultVO {
 	 */
 	private String authorCode;
 
+	/**
+	 * 최초등록자 ID
+	 */
+	private String frstRegisterId;
+
+	/**
+	 * @return the frstRegisterId
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+
+	/**
+	 * @param frstRegisterId the frstRegisterId to set
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
+	}
 }

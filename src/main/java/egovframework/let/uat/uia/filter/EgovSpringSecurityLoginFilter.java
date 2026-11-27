@@ -7,19 +7,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Vector;
 
-import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import egovframework.com.cmm.EgovMessageSource;
-import egovframework.com.cmm.LoginVO;
 import egovframework.let.uat.uap.service.EgovLoginPolicyService;
 import egovframework.let.uat.uap.service.LoginPolicyVO;
-import egovframework.let.uat.uia.service.EgovLoginService;
 import egovframework.let.utl.sim.service.EgovClntInfo;
 import jakarta.annotation.Resource;
 import jakarta.servlet.FilterChain;
@@ -29,85 +23,58 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * 로그인 폼(id/password)을 검증한 뒤 Spring Security 폼 파라미터(username/uniqId)로 변환하는 브리지 필터.
- * 비밀번호 검증 없이 Spring Security 인증 컨텍스트가 생성되는 것을 방지한다.
+ * 로그인 폼(id/password)을 Spring Security 폼 파라미터(username/password)로 변환하는 브리지 필터.
+ * 비밀번호 검증은 Spring Security(DaoAuthenticationProvider + BCryptPasswordEncoder)가 수행하고,
+ * 이 필터는 사용자 구분 접두어(USR) 부여와 로그인정책(IP 접속제한) 확인만 담당한다.
  */
 @Component("egovSpringSecurityLoginFilter")
 public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(EgovSpringSecurityLoginFilter.class);
+	/** egov-security-config.properties 의 loginFailureUrl 과 동일해야 한다. */
+	private static final String LOGIN_FAILURE_PATH = "/uat/uia/egovLoginUsr.do?login_error=1";
 
-	private static final String LOGIN_PATH = "/uat/uia/egovLoginUsr.do";
+	/** egov-security-config.properties 의 loginProcessUrl 과 동일해야 한다. */
+	private static final String LOGIN_PROCESS_PATH = "/uat/uia/actionLogin.do";
 
-	@Resource(name = "loginService")
-	private EgovLoginService loginService;
+	/** 로그인 대상 사용자 구분(업무사용자). jdbcUsersByUsernameQuery 의 접두어와 동일해야 한다. */
+	private static final String USER_SE = "USR";
 
 	@Resource(name = "egovLoginPolicyService")
 	private EgovLoginPolicyService egovLoginPolicyService;
 
-	@Resource(name = "egovMessageSource")
-	private EgovMessageSource egovMessageSource;
+	/** 로그인 처리 요청(POST loginProcessUrl)에만 동작한다. */
+	@Override
+	protected boolean shouldNotFilter(HttpServletRequest request) {
+		String path = request.getRequestURI().substring(request.getContextPath().length());
+		return !("POST".equalsIgnoreCase(request.getMethod()) && LOGIN_PROCESS_PATH.equals(path));
+	}
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
 
+		String id = request.getParameter("id");
 		String password = request.getParameter("password");
-		if (!StringUtils.hasText(password)) {
-			filterChain.doFilter(request, response);
+		if (!StringUtils.hasText(id) || !StringUtils.hasText(password)) {
+			redirectLoginFailure(request, response);
+			return;
+		}
+		id = id.trim();
+
+		SecurityContextHolder.clearContext();
+
+		try {
+			if (!isLoginPolicyAllowed(id, EgovClntInfo.getClntIP(request))) {
+				redirectLoginFailure(request, response);
+				return;
+			}
+		} catch (Exception e) {
+			logger.error("Login policy check failed", e);
+			redirectLoginFailure(request, response);
 			return;
 		}
 
-		String userSe = request.getParameter("userSe");
-		if (!StringUtils.hasText(userSe)) {
-			userSe = "USR";
-		}
-
-		LoginVO loginVO = new LoginVO();
-		loginVO.setId(request.getParameter("id").trim());
-		loginVO.setPassword(password);
-		loginVO.setUserSe(userSe);
-
-		try {
-			SecurityContextHolder.clearContext();
-
-			LoginVO resultVO = loginService.actionLogin(loginVO);
-			if (resultVO == null || !StringUtils.hasText(resultVO.getId())) {
-				forwardLoginFailure(request, response);
-				return;
-			}
-
-			String userIp = EgovClntInfo.getClntIP(request);
-			if (!isLoginPolicyAllowed(resultVO.getId(), userIp)) {
-				forwardLoginFailure(request, response);
-				return;
-			}
-
-			resultVO.setIp(userIp);
-
-			String securityUser = resultVO.getUserSe().concat(resultVO.getId());
-			String securityPass = password;
-			if (!StringUtils.hasText(securityPass)) {
-				LOGGER.warn("Login succeeded but uniqId is empty for user {}", securityUser);
-				forwardLoginFailure(request, response);
-				return;
-			}
-
-			HttpServletRequest wrapped = new LoginFormSpringSecurityParameterWrapper(request, securityUser, securityPass);
-			filterChain.doFilter(wrapped, response);
-
-			var session = request.getSession(false);
-			if (session != null && !Boolean.TRUE.equals(EgovUserDetailsHelper.isAuthenticated())) {
-				session.removeAttribute("loginVO");
-				session.removeAttribute("accessUser");
-			}
-		} catch (IllegalArgumentException e) {
-			LOGGER.error("Login bridge processing failed", e);
-			forwardLoginFailure(request, response);
-		} catch (Exception e) {
-			LOGGER.error("Login bridge processing failed", e);
-			forwardLoginFailure(request, response);
-		}
+		filterChain.doFilter(new LoginFormSpringSecurityParameterWrapper(request, USER_SE + id, password), response);
 	}
 
 	private boolean isLoginPolicyAllowed(String emplyrId, String userIp) throws Exception {
@@ -115,24 +82,23 @@ public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
 		loginPolicyVO.setEmplyrId(emplyrId);
 		loginPolicyVO = egovLoginPolicyService.selectLoginPolicy(loginPolicyVO);
 
-		if (loginPolicyVO == null) {
-			return true;
-		}
-		if ("Y".equals(loginPolicyVO.getLmttAt())) {
+		if (loginPolicyVO != null && "Y".equals(loginPolicyVO.getLmttAt())) {
 			return userIp.equals(loginPolicyVO.getIpInfo());
 		}
 		return true;
 	}
 
-	private void forwardLoginFailure(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+	/**
+	 * 로그인 실패 시 로그인 화면으로 리다이렉트한다.
+	 * Spring Security 필터 체인보다 앞이므로 forward 대신 리다이렉트로 CsrfFilter 를 거친 화면을 다시 그린다.
+	 */
+	private static void redirectLoginFailure(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		var session = request.getSession(false);
 		if (session != null) {
 			session.removeAttribute("loginVO");
 			session.removeAttribute("accessUser");
 		}
-		request.setAttribute("message", egovMessageSource.getMessage("fail.common.login"));
-		request.getRequestDispatcher(LOGIN_PATH).forward(request, response);
+		response.sendRedirect(request.getContextPath() + LOGIN_FAILURE_PATH);
 	}
 
 	private static final class LoginFormSpringSecurityParameterWrapper extends HttpServletRequestWrapper {

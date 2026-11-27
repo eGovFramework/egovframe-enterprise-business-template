@@ -83,7 +83,6 @@ public class EgovLoginPolicyFilter implements Filter {
 		HttpServletRequest httpRequest = (HttpServletRequest)request;
 
 		String id = request.getParameter("id");
-		//String password = request.getParameter("password");
 		String userSe = request.getParameter("userSe");
 		String userIp = "";
 
@@ -107,7 +106,6 @@ public class EgovLoginPolicyFilter implements Filter {
 			if (loginPolicyVO == null) {
 				loginPolicyYn = true;
 			} else {
-				// 26.03.04 KISA 보안취약점 조치 : equals 비교 개선
 				if ("Y".equals(loginPolicyVO.getLmttAt())) {
 					if (!userIp.equals(loginPolicyVO.getIpInfo())) {
 						loginPolicyYn = false;
@@ -122,8 +120,6 @@ public class EgovLoginPolicyFilter implements Filter {
 				((HttpServletRequest) request).setAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 				((HttpServletResponse) response).sendRedirect(httpRequest.getContextPath() + "/uat/uia/egovLoginUsr.do");
 			}
-
-			// 26.03.04 KISA 보안취약점 조치 : 구체적인 Exception 추가
 		} catch (DataAccessException e) {
 			// DB 조회(selectLoginPolicy) 중 오류
 			LOGGER.error("Exception:  {}", e.getClass().getName());

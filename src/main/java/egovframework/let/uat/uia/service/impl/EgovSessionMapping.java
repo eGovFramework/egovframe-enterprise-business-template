@@ -69,7 +69,7 @@ public class EgovSessionMapping extends EgovUsersByUsernameMapping  {
         // 세션 항목 설정
         LoginVO loginVO = new LoginVO();
         loginVO.setId(strUserId);
-        loginVO.setPassword(strPassWord);
+        // 비밀번호(해시)는 인증(EgovUserDetails)에만 사용하고 세션 사용자 정보에는 담지 않는다.
         loginVO.setName(strUserNm);
         loginVO.setUserSe(strUserSe);
         loginVO.setEmail(strUserEmail);

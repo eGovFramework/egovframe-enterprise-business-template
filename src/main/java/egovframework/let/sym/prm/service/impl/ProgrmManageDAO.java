@@ -217,4 +217,13 @@ public class ProgrmManageDAO extends EgovAbstractMapper {
 	public ProgrmManageDtlVO selectRqesterEmail(ProgrmManageDtlVO vo){
 		return (ProgrmManageDtlVO)selectOne("progrmManageDAO.selectRqesterEmail", vo);
 	}
+
+	/**
+	 * 일괄삭제 대상 프로그램 중 지정한 등록자가 등록하지 않은 건수를 조회한다.
+	 * @param vo ProgrmManageVO (frstRegisterId)
+	 * @return int
+	 */
+	public int selectProgrmNotRegisterCnt(ProgrmManageVO vo) {
+		return (Integer) selectOne("progrmManageDAO.selectProgrmNotRegisterCnt", vo);
+	}
 }

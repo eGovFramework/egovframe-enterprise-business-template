@@ -375,4 +375,14 @@
 			AND NTT_ID = #{nttId}
  		
  	</update>
+
+	<!-- 첨부파일 권한 검증 : 첨부파일이 연결된 게시물 건수(등록자 일치) -->
+	<select id="countArticleByAtchFileIdAndOwner" parameterType="egovframework.let.cop.bbs.service.BoardVO" resultType="java.lang.Integer">
+		SELECT COUNT(*) FROM LETTNBBS WHERE ATCH_FILE_ID = #{atchFileId} AND FRST_REGISTER_ID = #{frstRegisterId} AND USE_AT = 'Y'
+	</select>
+
+	<!-- 첨부파일 권한 검증 : 첨부파일이 연결된 게시물 건수 -->
+	<select id="countArticleByAtchFileId" parameterType="egovframework.let.cop.bbs.service.BoardVO" resultType="java.lang.Integer">
+		SELECT COUNT(*) FROM LETTNBBS WHERE ATCH_FILE_ID = #{atchFileId} AND USE_AT = 'Y'
+	</select>
 </mapper>

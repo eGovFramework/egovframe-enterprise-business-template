@@ -103,9 +103,7 @@ public class BoardMaster implements Serializable {
     @EgovNullCheck //(message="{cop.tmplatNm}은(는) 필수 입력항목입니다.")
     private String tmplatNm = "";
 
-    //---------------------------------
     // 2009.06.26 : 2단계 기능 추가
-    //---------------------------------
     /** 추가 option (댓글-comment, 만족도조사-stsfdg) */
     private String option = "";
 

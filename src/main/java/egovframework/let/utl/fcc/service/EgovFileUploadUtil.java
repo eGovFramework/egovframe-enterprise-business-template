@@ -45,7 +45,6 @@ public class EgovFileUploadUtil extends EgovFormBasedFileUtil {
 		throws Exception {
 		List<EgovFormBasedFileVo> list = new ArrayList<EgovFormBasedFileVo>();
 
-		//MultipartHttpServletRequest mptRequest = (MultipartHttpServletRequest) request;
 		MultipartHttpServletRequest mptRequest = WebUtils.getNativeRequest(request, MultipartHttpServletRequest.class);
 
 		if (mptRequest != null) {//2022.01 Possible null pointer dereference due to return value of called method 조치

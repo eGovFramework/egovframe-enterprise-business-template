@@ -199,7 +199,6 @@ public class EgovFileDownloadController {
 
 				response.setContentType(mimetype);
 				setDisposition(fvo.getOrignlFileNm(), request, response);
-				//response.setContentLength(fSize);
 
 				BufferedInputStream in = null;
 				BufferedOutputStream out = null;

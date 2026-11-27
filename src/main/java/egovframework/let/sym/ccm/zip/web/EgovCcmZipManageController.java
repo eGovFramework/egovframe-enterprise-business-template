@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.LoginVO;
 import egovframework.let.sym.ccm.zip.service.EgovCcmZipManageService;
 import egovframework.let.sym.ccm.zip.service.Zip;
@@ -113,6 +114,12 @@ public class EgovCcmZipManageController {
 	 */
 	@RequestMapping(value = "/sym/ccm/zip/EgovCcmZipRemove.do", method = RequestMethod.POST)
 	public String deleteZip(@ModelAttribute("loginVO") LoginVO loginVO, Zip zip, ModelMap model) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		Zip registered = zipManageService.selectZipDetail(zip);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		zipManageService.deleteZip(zip);
 		return "forward:/sym/ccm/zip/EgovCcmZipList.do";
 	}
@@ -146,7 +153,7 @@ public class EgovCcmZipManageController {
 			return "/cmm/sym/zip/EgovCcmZipRegist";
 		}
 
-		zip.setFrstRegisterId(loginVO.getUniqId());
+		zip.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 		zipManageService.insertZip(zip);
 		return "forward:/sym/ccm/zip/EgovCcmZipList.do";
 	}
@@ -181,17 +188,13 @@ public class EgovCcmZipManageController {
 
 				file = entry.getValue();
 				fis = file.getInputStream();
-				// 26.03.04 KISA 보안취약점 조치 : null check 추가
 				if (file.getOriginalFilename() != null && !"".equals(file.getOriginalFilename())) {
 					// 2011.10.07 업로드 파일에 대한 확장자를 체크
 					if (file.getOriginalFilename().toLowerCase().endsWith(".xls") || file.getOriginalFilename().toLowerCase().endsWith(".xlsx")) {
 
-						//zipManageService.deleteAllZip();
-						//excelZipService.uploadExcel("ZipManageDAO.insertExcelZip", file.getInputStream(), 2);
 						zipManageService.insertExcelZip(fis);
 
 					} else {
-						//log.info("xls, xlsx 파일 타입만 등록이 가능합니다.");
 						return "egovframework/com/sym/ccm/zip/EgovCcmExcelZipRegist";
 					}
 					// *********** 끝 ***********
@@ -224,6 +227,8 @@ public class EgovCcmZipManageController {
 	public String selectZipDetail(@ModelAttribute("loginVO") LoginVO loginVO, Zip zip, ModelMap model) throws Exception {
 		Zip vo = zipManageService.selectZipDetail(zip);
 		model.addAttribute("result", vo);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId()));
 
 		return "/cmm/sym/zip/EgovCcmZipDetail";
 	}
@@ -274,6 +279,12 @@ public class EgovCcmZipManageController {
 	@RequestMapping(value = "/sym/ccm/zip/EgovCcmZipModify.do", method = RequestMethod.POST)
 	public String updateZip(@ModelAttribute("loginVO") LoginVO loginVO, @Valid @ModelAttribute("zip") Zip zip, BindingResult bindingResult, @RequestParam Map<String, Object> commandMap,
 			ModelMap model) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		Zip registered = zipManageService.selectZipDetail(zip);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
 		if (sCmd.equals("")) {
 			Zip vo = zipManageService.selectZipDetail(zip);
@@ -286,7 +297,7 @@ public class EgovCcmZipManageController {
 				return "/cmm/sym/zip/EgovCcmZipModify";
 			}
 
-			zip.setLastUpdusrId(loginVO.getUniqId());
+			zip.setLastUpdusrId(EgovAuthorHelper.getLoginUniqId());
 			zipManageService.updateZip(zip);
 
 			return "forward:/sym/ccm/zip/EgovCcmZipList.do";

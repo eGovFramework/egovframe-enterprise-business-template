@@ -1,44 +1,27 @@
+# egovframe-enterprise-business-template 로컬 실행 (Docker Compose)
+# Dockerfile 이 멀티 스테이지로 WAR 를 직접 빌드하므로 `mvn package` 없이 `docker compose up -d --build` 로 실행합니다.
+# 기본 DB 는 HSQL 인메모리(재기동 시 초기화). MySQL 사용 시 docker-compose.mysql.yml 을 함께 지정합니다.
+# 헬스체크는 Dockerfile 의 HEALTHCHECK 를 사용합니다.
+# 접속 URL : http://localhost:8080/egovframe-enterprise-business-template/
+
 services:
-  app:
-    build: .
-    image: egov-ebt:${EGOV_EBT_VERSION:-5.0.0}
-    container_name: egov-ebt
+  egovframe-enterprise-business-template:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: egovframe-enterprise-business-template:${APP_VERSION:-5.1.0}
+    container_name: egovframe-enterprise-business-template
     ports:
       - "8080:8080"
-    depends_on:
-      mysql-db:
-        condition: service_healthy
-    restart: unless-stopped
-
-  mysql-db:
-    image: mysql:${MYSQL_VERSION:-8.0.39}
-    container_name: mysql-db
-    ports:
-      - "3306:3306"
-    command: >
-      --character-set-server=utf8mb4
-      --collation-server=utf8mb4_unicode_ci
-      --init-connect='SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci'
-      --default-time-zone=Asia/Seoul
-      --bind-address=0.0.0.0
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set in .env}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-ebt}
-      MYSQL_USER: ${MYSQL_USER:-ebt}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ebt01}
-      MYSQL_CHARSET: utf8mb4
-      MYSQL_COLLATION: utf8mb4_unicode_ci
+      # JVM 옵션
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m -XX:+ExitOnOutOfMemoryError}
+      # 첨부파일 ID 암호화 키 (Globals.File.algorithmKey → GLOBALS_FILE_ALGORITHMKEY) : 운영 시 반드시 변경
+      GLOBALS_FILE_ALGORITHMKEY: ${GLOBALS_FILE_ALGORITHMKEY:-egovframe}
     volumes:
-      - mysql-data:/var/lib/mysql
-      - ./DATABASE/mysql/all_ebt_ddl_mysql.sql:/docker-entrypoint-initdb.d/01_ddl.sql:ro
-      - ./DATABASE/mysql/all_ebt_data_mysql.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
-    healthcheck:
-      test: [ "CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u root --password=$$MYSQL_ROOT_PASSWORD -e 'SELECT 1' || exit 1" ]
-      interval: 1s
-      timeout: 3s
-      retries: 60
-      start_period: 3s
+      # 첨부파일 (Globals.fileStorePath = /upload/ebt)
+      - upload-data:/upload
     restart: unless-stopped
 
 volumes:
-  mysql-data: {}
+  upload-data: {}

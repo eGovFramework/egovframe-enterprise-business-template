@@ -34,7 +34,7 @@
 
 	<select id="selectMenuManage_D" parameterType="comDefaultVO" resultType="egovframework.let.sym.mnu.mpm.service.MenuManageVO">
 		
-			SELECT 
+			SELECT FRST_REGISTER_ID AS frstRegisterId, 
 				  MENU_NO           AS "menuNo"
 				, MENU_ORDR         AS "menuOrdr"
 				, MENU_NM           AS "menuNm"
@@ -51,7 +51,7 @@
 	<insert id="insertMenuManage_S">
 		
 			INSERT INTO LETTNMENUINFO 
-				( MENU_NO
+				( FRST_REGISTER_ID, MENU_NO
             , MENU_ORDR
             , MENU_NM
             , UPPER_MENU_NO
@@ -59,7 +59,7 @@
             , RELATE_IMAGE_PATH
             , RELATE_IMAGE_NM
             , PROGRM_FILE_NM )
-			VALUES (   #{menuNo}
+			VALUES ( #{frstRegisterId},   #{menuNo}
                   , #{menuOrdr}
                   , #{menuNm}  
                   , #{upperMenuId}
@@ -124,6 +124,14 @@
 			WHERE Menu_NO &gt; 0 
 			ORDER BY MENU_ORDR
 		 
+	</select>
+
+	<!-- 일괄삭제 대상 메뉴 중 등록자가 아닌 건수 조회 -->
+	<select id="selectMenuNotRegisterCnt" parameterType="egovframework.let.sym.mnu.mpm.service.MenuManageVO" resultType="int">
+		SELECT COUNT(MENU_NO)
+		  FROM LETTNMENUINFO
+		 WHERE MENU_NO &lt;&gt; UPPER_MENU_NO
+		   AND (FRST_REGISTER_ID IS NULL OR FRST_REGISTER_ID &lt;&gt; #{frstRegisterId})
 	</select>
 
 	<delete id="deleteAllMenuList">

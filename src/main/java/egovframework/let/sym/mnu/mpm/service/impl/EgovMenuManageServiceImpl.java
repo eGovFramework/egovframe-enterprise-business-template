@@ -16,6 +16,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import egovframework.com.cmm.ComDefaultVO;
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.let.sym.mnu.mpm.service.EgovMenuManageService;
 import egovframework.let.sym.mnu.mpm.service.MenuManageVO;
 import egovframework.let.sym.prm.service.ProgrmManageVO;
@@ -224,11 +225,28 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 
 	/*### 일괄처리 프로세스 ###*/
 	/**
+	 * 일괄삭제(초기화) 대상 메뉴/프로그램이 모두 지정한 등록자가 등록한 것인지 확인한다.
+	 * @param frstRegisterId 등록자 고유ID
+	 * @return 모두 해당 등록자가 등록했으면 true
+	 */
+	@Override
+	public boolean isAllBndeRegister(String frstRegisterId) {
+		if (frstRegisterId == null) {
+			return false;
+		}
+		MenuManageVO menuVO = new MenuManageVO();
+		menuVO.setFrstRegisterId(frstRegisterId);
+		ProgrmManageVO progrmVO = new ProgrmManageVO();
+		progrmVO.setFrstRegisterId(frstRegisterId);
+		return menuManageDAO.selectMenuNotRegisterCnt(menuVO) == 0
+				&& progrmManageDAO.selectProgrmNotRegisterCnt(progrmVO) == 0;
+	}
+
+	/**
 	 * 메뉴일괄초기화 프로세스 메뉴목록테이블, 프로그램 목록테이블 전체 삭제
 	 * @return boolean
 	 */
 	public boolean menuBndeAllDelete() {
-		//if(!deleteAllProgrmDtls()){return false;} // 프로그램변경요청 테이블
 		if (!deleteAllMenuList()) {
 			return false;
 		} // 메뉴정보 테이블
@@ -294,10 +312,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	private String bndeRegist(InputStream inputStream) {
 		boolean success = false;
 		String requestValue = null;
-		//char FILE_SEPARATOR     = File.separatorChar;
 		int progrmSheetRowCnt = 0;
 		int menuSheetRowCnt = 0;
-		//String xlsFile = null;
 		try {
 			/*
 			오류 메세지 정보
@@ -319,7 +335,6 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 				return requestValue = "99";
 			} //메뉴정보테이블 데이타 존재오류.
 			Workbook hssfWB = excelZipService.loadWorkbook(inputStream);
-			//log.debug("hssfWB:::::"+hssfWB);
 			// 엑셀 파일 시트 갯수 확인 sheet = 2  첫번째시트 = 프로그램목록  두번째시트 = 메뉴목록
 			if (hssfWB.getNumberOfSheets() == 2) {
 				Sheet progrmSheet = hssfWB.getSheetAt(0); //프로그램목록 시트 가져오기
@@ -360,7 +375,7 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 				return requestValue = "93"; // 엑셀 시트갯수 오류
 			}
 
-		} catch (DataAccessException e) { // 26.03.04 KISA 보안취약점 조치 : 구체적 Exception 추가
+		} catch (DataAccessException e) {
 			LOGGER.debug("{}", e);
 
 			requestValue = "99";
@@ -380,9 +395,9 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 			int rows = progrmSheet.getPhysicalNumberOfRows(); //행 갯수 가져오기
 			for (int j = 1; j < rows; j++) { //row 루프
 				ProgrmManageVO vo = new ProgrmManageVO();
+				vo.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId()); // 등록자 : 로그인 사용자
 				Row row = progrmSheet.getRow(j); //row 가져오기
 				if (row != null) {
-					//int cells=row.getPhysicalNumberOfCells(); //cell 갯수 가져오기
 
 					Cell cell = null;
 					cell = row.getCell(0); //프로그램명
@@ -415,7 +430,7 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 			} else {
 				success = false;
 			}
-		} catch (DataAccessException e) { // 26.03.04 KISA 보안취약점 조치 : 구체적 Exception 추가
+		} catch (DataAccessException e) {
 			LOGGER.debug("{}", e);
 
 			success = false;
@@ -435,9 +450,9 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 			int rows = menuSheet.getPhysicalNumberOfRows(); //행 갯수 가져오기
 			for (int j = 1; j < rows; j++) { //row 루프
 				MenuManageVO vo = new MenuManageVO();
+				vo.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId()); // 등록자 : 로그인 사용자
 				Row row = menuSheet.getRow(j); //row 가져오기
 				if (row != null) {
-					//int cells=row.getPhysicalNumberOfCells(); //cell 갯수 가져오기
 					Cell cell = null;
 					cell = row.getCell(0); //메뉴번호
 					if (cell != null) {
@@ -483,7 +498,7 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 				success = true;
 				
 			}
-		} catch (DataAccessException e) { // 26.03.04 KISA 보안취약점 조치 : 구체적 Exception 추가
+		} catch (DataAccessException e) {
 			LOGGER.debug("{}", e);
 
 			success = false;

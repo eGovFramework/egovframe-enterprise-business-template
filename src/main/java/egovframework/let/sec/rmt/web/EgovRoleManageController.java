@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.ComDefaultCodeVO;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.service.EgovCmmUseService;
@@ -126,7 +127,10 @@ public class EgovRoleManageController {
 
     	authorManageVO.setAuthorManageList(egovAuthorManageService.selectAuthorAllList(authorManageVO));
 
-    	model.addAttribute("roleManage", egovRoleManageService.selectRole(roleManageVO));
+    	RoleManageVO result = egovRoleManageService.selectRole(roleManageVO);
+    	model.addAttribute("roleManage", result);
+    	// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+    	model.addAttribute("isRegister", result != null && EgovAuthorHelper.isRegister(result.getFrstRegisterId()));
         model.addAttribute("authorManageList", authorManageVO.getAuthorManageList());
         model.addAttribute("cmmCodeDetailList", getCmmCodeDetailList(new ComDefaultCodeVO(),"COM029"));
 
@@ -193,6 +197,8 @@ public class EgovRoleManageController {
 	    	roleManage.setRoleCode(roleTyp.concat("-").concat(egovRoleIdGnrService.getNextStringId()));
 	    	roleManageVO.setRoleCode(roleManage.getRoleCode());
 
+	    	// 등록자는 요청 파라미터가 아닌 로그인 사용자로 지정한다.
+	    	roleManage.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 	    	egovRoleManageService.insertRole(roleManage, roleManageVO);
 
 	    	status.setComplete();
@@ -213,6 +219,12 @@ public class EgovRoleManageController {
 	public String updateRole(final RoleManageVO roleManageVO, @Valid @ModelAttribute("roleManage") RoleManage roleManage,
 			BindingResult bindingResult, SessionStatus status, Model model, RedirectAttributes redirectAttributes,
 			@ModelAttribute("authorManageVO") AuthorManageVO authorManageVO) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isRoleRegister(roleManage.getRoleCode())) {
+			return "cmm/error/accessDenied";
+		}
+		model.addAttribute("isRegister", true);
+
 
     	if (bindingResult.hasErrors()) {
 			model.addAttribute("roleManage", roleManage);
@@ -238,6 +250,11 @@ public class EgovRoleManageController {
 	@PostMapping(value = "/sec/rmt/EgovRoleDelete.do")
 	public String deleteRole(final RoleManageVO roleManageVO, @ModelAttribute("roleManage") RoleManage roleManage,
 			SessionStatus status, Model model, RedirectAttributes redirectAttributes) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isRoleRegister(roleManage.getRoleCode())) {
+			return "cmm/error/accessDenied";
+		}
+
 
     	egovRoleManageService.deleteRole(roleManage);
     	status.setComplete();
@@ -258,6 +275,13 @@ public class EgovRoleManageController {
 	public String deleteRoleList(@RequestParam("roleCodes") String roleCodes, final RoleManageVO roleManageVO,
 			@ModelAttribute("roleManage") RoleManage roleManage, SessionStatus status, Model model,
 			RedirectAttributes redirectAttributes) throws Exception {
+		// 등록자 본인이 등록한 정보만 삭제할 수 있다. (하나라도 아니면 전체 거부)
+		for (String key : roleCodes.split(";")) {
+			if (!isRoleRegister(key)) {
+				return "cmm/error/accessDenied";
+			}
+		}
+
     	String [] strRoleCodes = roleCodes.split(";");
     	for(int i=0; i<strRoleCodes.length;i++) {
     		roleManage.setRoleCode(strRoleCodes[i]);
@@ -275,4 +299,16 @@ public class EgovRoleManageController {
 		redirectAttributes.addAttribute("pageIndex", roleManageVO.getPageIndex());
 	}
 
+	/**
+	 * 로그인 사용자가 해당 정보의 등록자 본인인지 확인한다.
+	 *
+	 * @param key 대상 키
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isRoleRegister(String key) throws Exception {
+		RoleManageVO searchVO = new RoleManageVO();
+		searchVO.setRoleCode(key);
+		RoleManageVO vo = egovRoleManageService.selectRole(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
+	}
 }

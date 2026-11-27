@@ -70,7 +70,6 @@ public class EgovFormBasedFileUtil {
 	 * @throws Exception
 	 */
 	protected static String convert(String filename) throws Exception {
-		//return java.net.URLEncoder.encode(filename, "utf-8");
 		return filename;
 	}
 

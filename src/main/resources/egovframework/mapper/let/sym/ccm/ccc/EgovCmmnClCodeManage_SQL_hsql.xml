@@ -40,10 +40,11 @@
 
 	<select id="selectCmmnClCodeDetail" parameterType="egovframework.let.sym.ccm.ccc.service.CmmnClCode" resultType="egovframework.let.sym.ccm.ccc.service.CmmnClCode">
 		
-            SELECT  CL_CODE    clCode
-			     ,  CL_CODE_NM clCodeNm
-                 ,  CL_CODE_DC clCodeDc
-                 ,  USE_AT     useAt
+            SELECT  CL_CODE    "clCode"
+			     ,  CL_CODE_NM "clCodeNm"
+                 ,  CL_CODE_DC "clCodeDc"
+                 ,  USE_AT     "useAt"
+                 ,  FRST_REGISTER_ID "frstRegisterId"
               FROM  LETTCCMMNCLCODE
              WHERE  CL_CODE    = #{clCode}
 		

@@ -4,10 +4,10 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>egovframework</groupId>
-	<artifactId>egovframe-template-enterprise</artifactId>
-	<version>5.0.0</version>
+	<artifactId>egovframe-enterprise-business-template</artifactId>
+	<version>5.1.0</version>
 	<packaging>war</packaging>
-	<name>egovframe-template-enterprise</name>
+	<name>egovframe-enterprise-business-template</name>
 	<url>http://www.egovframe.go.kr</url>
 
 	<licenses>
@@ -17,24 +17,14 @@
 		</license>
 	</licenses>
 
-	<!-- eGovFramework Web Parent 설정 -->
+	<!-- 표준프레임워크 Web Parent -->
 	<parent>
 		<groupId>org.egovframe.web</groupId>
 		<artifactId>egovframe-web-config-parent</artifactId>
-		<version>5.0.1</version>
+		<version>5.1.0</version>
 	</parent>
 
 	<repositories>
-		<repository>
-			<id>mvn2s</id>
-			<url>https://repo1.maven.org/maven2/</url>
-			<releases>
-				<enabled>true</enabled>
-			</releases>
-			<snapshots>
-				<enabled>true</enabled>
-			</snapshots>
-		</repository>
 		<repository>
 			<id>egovframe</id>
 			<url>https://maven.egovframe.go.kr/maven/</url>
@@ -48,12 +38,11 @@
 	</repositories>
 
 	<properties>
-		<java.version>17</java.version>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<protobuf.java.version>3.25.5</protobuf.java.version>
+		<!-- Parent 에서 관리하지 않는 라이브러리 버전 -->
 		<hikaricp.version>6.3.3</hikaricp.version>
-		<jakarta.servlet-api.version>6.0.0</jakarta.servlet-api.version>
+		<assertj.version>3.27.7</assertj.version>
+		<!-- 테스트 전용 : Spring 6 MockMvc 가 Servlet 6.0 API 를 참조 -->
+		<test.jakarta.servlet-api.version>6.0.0</test.jakarta.servlet-api.version>
 	</properties>
 
 	<dependencies>
@@ -61,6 +50,28 @@
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
 			<artifactId>egovframe-rte-ptl-mvc</artifactId>
+			<exclusions>
+				<!-- JCL 은 commons-logging 1.3(→ Log4j2 API 직접 연결)이 제공. 같은 클래스를 가진 브리지는 제외 -->
+				<exclusion>
+					<groupId>org.slf4j</groupId>
+					<artifactId>jcl-over-slf4j</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- 검증 애너테이션(EgovNullCheck 등)만 사용 : WebFlux·Reactor 는 사용하지 않으므로 제외 -->
+		<dependency>
+			<groupId>org.egovframe.rte</groupId>
+			<artifactId>egovframe-rte-ptl-reactive</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.springframework</groupId>
+					<artifactId>spring-webflux</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.slf4j</groupId>
+					<artifactId>jcl-over-slf4j</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
@@ -80,18 +91,14 @@
 		</dependency>
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
-			<artifactId>egovframe-rte-fdl-security</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.egovframe.rte</groupId>
 			<artifactId>egovframe-rte-fdl-crypto</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
-			<artifactId>egovframe-rte-ptl-reactive</artifactId>
+			<artifactId>egovframe-rte-fdl-security</artifactId>
 		</dependency>
 
-		<!-- Jakarta Bean Validation -->
+		<!-- Bean Validation -->
 		<dependency>
 			<groupId>jakarta.validation</groupId>
 			<artifactId>jakarta.validation-api</artifactId>
@@ -101,149 +108,96 @@
 			<artifactId>hibernate-validator</artifactId>
 		</dependency>
 
-		<!-- Jakarta -->
+		<!-- Servlet / JSP / JSTL (Servlet·JSP API 는 WAS 제공) -->
 		<dependency>
 			<groupId>jakarta.servlet</groupId>
 			<artifactId>jakarta.servlet-api</artifactId>
 			<scope>provided</scope>
 		</dependency>
-		<!-- JSP 구문을 지원하기 위한 표준 사양 -->
 		<dependency>
 			<groupId>jakarta.servlet.jsp</groupId>
 			<artifactId>jakarta.servlet.jsp-api</artifactId>
 			<scope>provided</scope>
 		</dependency>
-		<!-- JSTL 태그의 표준 사양 -->
 		<dependency>
 			<groupId>jakarta.servlet.jsp.jstl</groupId>
 			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
 		</dependency>
-		<!-- JSTL 구현체 -->
 		<dependency>
 			<groupId>org.glassfish.web</groupId>
 			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 
-		<!-- SLF4J API 및 Log4j2 바인딩 -->
-		<!-- CVE-2025-68161: 취약점 보완용 업데이트 -->
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-core</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-slf4j2-impl</artifactId>
-		</dependency>
+		<!-- Logging : SLF4J API + Log4j2 구현(코드는 SLF4J 만 참조하므로 구현체는 runtime) -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-api</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>jcl-over-slf4j</artifactId>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-core</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>log4j-over-slf4j</artifactId>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j2-impl</artifactId>
+			<scope>runtime</scope>
 		</dependency>
+		<!-- SQL 로그 : Globals.DriverClassName = net.sf.log4jdbc.DriverSpy -->
 		<dependency>
 			<groupId>com.googlecode.log4jdbc</groupId>
 			<artifactId>log4jdbc</artifactId>
+			<scope>runtime</scope>
 			<exclusions>
 				<exclusion>
-					<artifactId>slf4j-api</artifactId>
 					<groupId>org.slf4j</groupId>
+					<artifactId>slf4j-api</artifactId>
 				</exclusion>
 			</exclusions>
 		</dependency>
 
-		<!-- CVE-2025-48734: 취약점 보완용 업데이트 -->
-		<dependency>
-			<groupId>commons-beanutils</groupId>
-			<artifactId>commons-beanutils</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>com.zaxxer</groupId>
-			<artifactId>HikariCP</artifactId>
-			<version>${hikaricp.version}</version>
-		</dependency>
-
-		<dependency>
-			<groupId>com.mysql</groupId>
-			<artifactId>mysql-connector-j</artifactId>
-		</dependency>
-
-		<!-- CVE-2024-7254: mysql-connector-j에서 주입되는 protobuf-java 3.25.1 취약점
-		보완용 직접 주입 -->
-		<dependency>
-			<groupId>com.google.protobuf</groupId>
-			<artifactId>protobuf-java</artifactId>
-			<version>${protobuf.java.version}</version>
-		</dependency>
-
-		<!-- CVE-2021-23926: 취약점 보완용 업데이트 -->
-		<dependency>
-			<groupId>org.apache.xmlbeans</groupId>
-			<artifactId>xmlbeans</artifactId>
-		</dependency>
-
-		<!-- CVE-2023-7272/CVE-2023-4043: 취약점 보완용 업데이트 -->
-		<dependency>
-			<groupId>org.eclipse.parsson</groupId>
-			<artifactId>parsson</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.antlr</groupId>
-			<artifactId>antlr4</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>cglib</groupId>
-			<artifactId>cglib</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-compress</artifactId>
-		</dependency>
-
+		<!-- 일반 유틸리티 -->
 		<dependency>
 			<groupId>commons-codec</groupId>
 			<artifactId>commons-codec</artifactId>
 		</dependency>
-
+		<!-- 음력 변환(EgovDateUtil, ChineseCalendar) -->
 		<dependency>
 			<groupId>com.ibm.icu</groupId>
 			<artifactId>icu4j</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>org.eclipse</groupId>
-			<artifactId>yasson</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.glassfish</groupId>
-			<artifactId>jakarta.json</artifactId>
-		</dependency>
-
-		<!-- Scheduling -->
+		<!-- 스케줄링(시스템 로그 요약) -->
 		<dependency>
 			<groupId>org.quartz-scheduler</groupId>
 			<artifactId>quartz</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>org.quartz-scheduler</groupId>
-			<artifactId>quartz-jobs</artifactId>
-		</dependency>
-		<!-- Scheduling end-->
 
+		<!-- DataSource / JDBC 드라이버 (XML 설정에서만 참조하므로 runtime) -->
 		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
-			<scope>test</scope>
+			<groupId>com.zaxxer</groupId>
+			<artifactId>HikariCP</artifactId>
+			<version>${hikaricp.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+			<exclusions>
+				<!-- X DevAPI 전용 의존성 : JDBC 접속에는 불필요 -->
+				<exclusion>
+					<groupId>com.google.protobuf</groupId>
+					<artifactId>protobuf-java</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- 인메모리 DB : Globals.DbType = hsql -->
+		<dependency>
+			<groupId>org.hsqldb</groupId>
+			<artifactId>hsqldb</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 
 		<dependency>
@@ -252,49 +206,60 @@
 			<scope>provided</scope>
 		</dependency>
 
+		<!-- Test -->
 		<dependency>
-			<groupId>org.seleniumhq.selenium</groupId>
-			<artifactId>selenium-java</artifactId>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- HSQL : 인메모리 DB (Globals.DbType=hsql 사용 시) -->
-		<dependency>
-			<groupId>org.hsqldb</groupId>
-			<artifactId>hsqldb</artifactId>
-		</dependency>
-
 		<dependency>
 			<groupId>org.assertj</groupId>
 			<artifactId>assertj-core</artifactId>
-			<version>3.27.7</version>
+			<version>${assertj.version}</version>
 			<scope>test</scope>
 		</dependency>
-
+		<!-- EgovLoginControllerSeleniumIT 는 ChromeDriver 만 사용 -->
 		<dependency>
-			<groupId>org.glassfish.expressly</groupId>
-			<artifactId>expressly</artifactId>
-			<version>5.0.0</version>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-chrome-driver</artifactId>
+			<version>${selenium.version}</version>
 			<scope>test</scope>
 		</dependency>
-
+		<!-- Jakarta EL 구현체 : 테스트용(운영은 WAS 제공) -->
+		<dependency>
+			<groupId>org.glassfish</groupId>
+			<artifactId>jakarta.el</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
 		<defaultGoal>install</defaultGoal>
-		<directory>${basedir}/target</directory>
 		<finalName>${project.artifactId}-${project.version}</finalName>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- 내장 HSQL DB 초기화 스크립트 : DATABASE/hsql 을 classpath:/db/hsql 로 패키징 -->
+			<resource>
+				<directory>DATABASE/hsql</directory>
+				<targetPath>db/hsql</targetPath>
+				<includes>
+					<include>all_*_hsql.sql</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
+			<!-- release(${java.version}) 는 Parent pluginManagement 에서 설정 -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
-					<release>${java.version}</release>
 					<annotationProcessorPaths>
 						<path>
 							<groupId>org.projectlombok</groupId>
@@ -310,28 +275,32 @@
 					<failOnMissingWebXml>false</failOnMissingWebXml>
 				</configuration>
 			</plugin>
-			<!-- PMD manven plugin -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-pmd-plugin</artifactId>
 			</plugin>
-			<!-- EMMA -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<reportFormat>xml</reportFormat>
-					<excludes>
-						<exclude>**/Abstract*.java</exclude>
-						<exclude>**/*Suite.java</exclude>
-						<!-- 데이터베이스 연결이 필요한 테스트 -->
-						<exclude>**/BBSAttributeManageDAOTestInsertBBSMasterInfTest.java</exclude>
-						<exclude>**/EgovBBSAttributeManageServiceImplTestInsertBBSMastetInfTest.java</exclude>
-						<exclude>**/EgovBBSAttributeManageControllerTestInsertBBSMasterInfTest.java</exclude>
-					</excludes>
 					<includes>
 						<include>**/*Test.java</include>
 					</includes>
+					<excludes>
+						<!-- DB 연결이 필요한 테스트 -->
+						<exclude>**/*InsertBBSMast*InfTest.java</exclude>
+					</excludes>
+					<!-- 컴파일·운영은 Servlet 5.0, 테스트 실행만 Servlet 6.0 API 사용 -->
+					<classpathDependencyExcludes>
+						<classpathDependencyExclude>jakarta.servlet:jakarta.servlet-api</classpathDependencyExclude>
+					</classpathDependencyExcludes>
+					<additionalClasspathDependencies>
+						<additionalClasspathDependency>
+							<groupId>jakarta.servlet</groupId>
+							<artifactId>jakarta.servlet-api</artifactId>
+							<version>${test.jakarta.servlet-api.version}</version>
+						</additionalClasspathDependency>
+					</additionalClasspathDependencies>
 				</configuration>
 			</plugin>
 			<!-- Selenium 등 실행 환경이 필요한 통합 테스트 (*IT.java).
@@ -340,6 +309,8 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
+				<!-- 부모 POM 이 관리하지 않으므로 surefire 와 같은 버전으로 고정 -->
+				<version>3.6.0</version>
 				<configuration>
 					<includes>
 						<include>**/*IT.java</include>
@@ -350,22 +321,6 @@
 						<goals>
 							<goal>integration-test</goal>
 							<goal>verify</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-			<!--  JavaDoc -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-javadoc-plugin</artifactId>
-				<configuration>
-					<doclint>none</doclint>
-				</configuration>
-				<executions>
-					<execution>
-						<id>attach-sources</id>
-						<goals>
-							<goal>jar</goal>
 						</goals>
 					</execution>
 				</executions>

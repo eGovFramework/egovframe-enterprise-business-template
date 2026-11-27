@@ -126,6 +126,15 @@ public class MenuManageDAO extends EgovAbstractMapper{
 
 
 	/**
+	 * 일괄삭제 대상 메뉴 중 지정한 등록자가 등록하지 않은 건수를 조회한다.
+	 * @param vo MenuManageVO (frstRegisterId)
+	 * @return int
+	 */
+	public int selectMenuNotRegisterCnt(MenuManageVO vo) {
+		return (Integer) selectOne("menuManageDAO.selectMenuNotRegisterCnt", vo);
+	}
+
+	/**
 	 * 메뉴정보 전체삭제 초기화
 	 * @return boolean
 	 */

@@ -146,7 +146,9 @@
                                         <button class="btn" type="submit" onclick="fn_egov_select_noticeList('1'); return false;"><spring:message code='button.inquire' /></button><!-- 조회 -->
                                     </span>
 
+                                    <c:if test="${isAdmin}"><%-- 일반 사용자(ROLE_USER)는 등록 불가 --%>
                                     <a href="<c:url value="/cop/bbs${prefix}/addBoardArticle.do" />?bbsId=<c:out value="${boardVO.bbsId}" />&searchCnd=<c:out value="${boardVO.searchCnd}" />&searchWrd=<c:out value="${boardVO.searchWrd}" />&pageIndex=<c:out value="${boardVO.pageIndex}" />" class="item btn btn_blue_46 w_100"><spring:message code="button.create" /></a><!-- 등록 -->
+                                    </c:if>
                                     
                                     </form>
                                 </div>

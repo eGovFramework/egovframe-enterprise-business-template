@@ -52,10 +52,7 @@ public class BBSManageDAO extends EgovAbstractMapper {
 	
 		insert("BBSManageDAO.replyBoardArticle", board);
 	
-		//----------------------------------------------------------
 		// 현재 글 이후 게시물에 대한 NTT_NO를 증가 (정렬을 추가하기 위해)
-		//----------------------------------------------------------
-		//String parentId = board.getParnts();
 		long nttNo = (Long)selectOne("BBSManageDAO.getParentNttNo", board);
 	
 		board.setNttNo(nttNo);
@@ -205,5 +202,31 @@ public class BBSManageDAO extends EgovAbstractMapper {
      */
     public String getPasswordInf(Board board) {
     	return (String)selectOne("BBSManageDAO.getPasswordInf", board);
+    }
+
+    /**
+     * 첨부파일이 연결된 게시물 중 등록자가 일치하는 건수를 조회 한다. (첨부파일 권한 검증용)
+     *
+     * @param atchFileId
+     * @param uniqId
+     * @return
+     */
+    public int countArticleByAtchFileIdAndOwner(String atchFileId, String uniqId) {
+    	BoardVO vo = new BoardVO();
+    	vo.setAtchFileId(atchFileId);
+    	vo.setFrstRegisterId(uniqId);
+    	return (Integer)selectOne("BBSManageDAO.countArticleByAtchFileIdAndOwner", vo);
+    }
+
+    /**
+     * 첨부파일이 연결된 게시물 건수를 조회 한다. (첨부파일 권한 검증용)
+     *
+     * @param atchFileId
+     * @return
+     */
+    public int countArticleByAtchFileId(String atchFileId) {
+    	BoardVO vo = new BoardVO();
+    	vo.setAtchFileId(atchFileId);
+    	return (Integer)selectOne("BBSManageDAO.countArticleByAtchFileId", vo);
     }
 }

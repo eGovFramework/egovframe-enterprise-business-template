@@ -58,4 +58,22 @@ public class AuthorManage extends ComDefaultVO {
 	@Size(max=50)
 	private String authorNm;
 
+	/**
+	 * 최초등록자 ID
+	 */
+	private String frstRegisterId;
+
+	/**
+	 * @return the frstRegisterId
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+
+	/**
+	 * @param frstRegisterId the frstRegisterId to set
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
+	}
 }

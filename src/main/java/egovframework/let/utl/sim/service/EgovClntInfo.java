@@ -2,7 +2,6 @@ package egovframework.let.utl.sim.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-//import egovframework.com.cmm.service.EgovProperties;
 /**
  * 클라이언트(Client)의 IP주소, OS정보, 웹브라우저정보를 조회하는 Business Interface class
  * @author 공통서비스개발팀 박지욱
@@ -45,7 +44,6 @@ public class EgovClntInfo {
 	
 		String user_agent = request.getHeader("user-agent");
 		String os_info = user_agent.toUpperCase().split(";")[2].split("\\)")[0];
-		//String os_conf = EgovProperties.getProperty(Globals.CLIENT_CONF_PATH, os_info.replaceAll(" ", ""));
 		String os_conf = EgovProperties.getProperty("", os_info.replaceAll(" ", ""));
 		String osInfo = "";
 		if (os_conf != null && !"".equals(os_conf)) {
@@ -68,7 +66,6 @@ public class EgovClntInfo {
 
 		// 웹브라우저 종류 조회
 		String webKind = "";
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (user_agent == null) {
 			return "Other Web Browsers";
 		}
@@ -112,7 +109,6 @@ public class EgovClntInfo {
 
 		// 웹브라우저 버전 조회
 		String webVer = "";
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (user_agent == null) {
 			return webVer;
 		}

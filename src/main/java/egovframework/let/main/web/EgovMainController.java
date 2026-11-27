@@ -130,7 +130,6 @@ public class EgovMainController {
 
     	if(EgovUserDetailsHelper.isAuthenticated() && user!=null){
     		menuManageVO.setTmp_Id(user.getId());
-        	menuManageVO.setTmp_Password(user.getPassword());
         	menuManageVO.setTmp_UserSe(user.getUserSe());
         	menuManageVO.setTmp_Name(user.getName());
         	menuManageVO.setTmp_Email(user.getEmail());
@@ -165,9 +164,7 @@ public class EgovMainController {
     @RequestMapping(value="/sym/mms/EgovMenuLeft.do")
     public String selectMenuLeft(ModelMap model) {
 
-    	//LoginVO user = EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
 
-    	//LoginVO user = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
     	if(EgovUserDetailsHelper.isAuthenticated()){
     		//인증된 경우 처리할 사항 추가 ...
     		model.addAttribute("lastLogoutDateTime", "로그아웃 타임: 2021-08-12 11:30");
@@ -193,7 +190,6 @@ public class EgovMainController {
 
     	if(EgovUserDetailsHelper.isAuthenticated() && user!=null){
     		menuManageVO.setTmp_Id(user.getId());
-        	menuManageVO.setTmp_Password(user.getPassword());
         	menuManageVO.setTmp_UserSe(user.getUserSe());
         	menuManageVO.setTmp_Name(user.getName());
         	menuManageVO.setTmp_Email(user.getEmail());
@@ -202,8 +198,6 @@ public class EgovMainController {
     		model.addAttribute("list_headmenu", menuManageService.selectMainMenuHead(menuManageVO));
     		model.addAttribute("list_menulist", menuManageService.selectMainMenuLeft(menuManageVO));
     	}else{
-    		//model.addAttribute("list_headmenu", menuManageService.selectMainMenuHeadAnonymous(menuManageVO));
-    		//model.addAttribute("list_menulist", menuManageService.selectMainMenuLeftAnonymous(menuManageVO));
     	}
         return "main/inc/EgovIncTopnav"; // 내부업무의 상단메뉴 화면
     }
@@ -219,8 +213,6 @@ public class EgovMainController {
     public String selectMainMenuLeft(
     		ModelMap model) {
 
-    	//LoginVO user = EgovUserDetailsHelper.isAuthenticated()? (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser():null;
-    	//LoginVO user = (LoginVO)EgovUserDetailsHelper.getAuthenticatedUser();
     	if(EgovUserDetailsHelper.isAuthenticated()){
     		//인증된 경우 처리할 사항 추가 ...
     		model.addAttribute("lastLogoutDateTime", "로그아웃 타임: 2011-11-10 11:30");

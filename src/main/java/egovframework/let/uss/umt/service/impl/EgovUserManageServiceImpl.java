@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
 import org.egovframe.rte.fdl.idgnr.EgovIdGnrService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import egovframework.let.uss.umt.service.EgovUserManageService;
 import egovframework.let.uss.umt.service.UserDefaultVO;
 import egovframework.let.uss.umt.service.UserManageVO;
-import egovframework.let.utl.sim.service.EgovFileScrty;
 import jakarta.annotation.Resource;
 
 /**
@@ -37,16 +37,16 @@ public class EgovUserManageServiceImpl extends EgovAbstractServiceImpl implement
 	private UserManageDAO userManageDAO;
 
 	/** mberManageDAO */
-	//EBT-CUSTOMIZING//@Resource(name="mberManageDAO")
-	//EBT-CUSTOMIZING//private MberManageDAO mberManageDAO;
 
 	/** entrprsManageDAO */
-	//EBT-CUSTOMIZING//@Resource(name="entrprsManageDAO")
-	//EBT-CUSTOMIZING//private EntrprsManageDAO entrprsManageDAO;
 
 	/** egovUsrCnfrmIdGnrService */
 	@Resource(name="egovUsrCnfrmIdGnrService")
 	private EgovIdGnrService idgenService;
+
+	/** 비밀번호 암호화(BCrypt) */
+	@Resource(name="passwordEncoder")
+	private PasswordEncoder passwordEncoder;
 
 	/**
 	 * 입력한 사용자아이디의 중복여부를 체크하여 사용가능여부를 확인
@@ -74,10 +74,8 @@ public class EgovUserManageServiceImpl extends EgovAbstractServiceImpl implement
 				userManageDAO.deleteUser(id[1]);
 			}else if(id[0].equals("USR01")){
 				//일반회원삭제
-				//EBT-CUSTOMIZING//mberManageDAO.deleteMber(id[1]);
 			}else if(id[0].equals("USR02")){
 				//기업회원삭제
-				//EBT-CUSTOMIZING//entrprsManageDAO.deleteEntrprsmber(id[1]);
 			}
 		}
 	}
@@ -92,9 +90,8 @@ public class EgovUserManageServiceImpl extends EgovAbstractServiceImpl implement
 		//고유아이디 셋팅
 		String uniqId = idgenService.getNextStringId();
 		userManageVO.setUniqId(uniqId);
-		//패스워드 암호화
-		String pass = EgovFileScrty.encryptPassword(userManageVO.getPassword(), userManageVO.getEmplyrId());
-		userManageVO.setPassword(pass);
+		//패스워드 암호화(BCrypt)
+		userManageVO.setPassword(passwordEncoder.encode(userManageVO.getPassword()));
 		userManageDAO.insertUser(userManageVO);
 	}
 
@@ -140,10 +137,7 @@ public class EgovUserManageServiceImpl extends EgovAbstractServiceImpl implement
 	 */
 	@Override
 	public void updateUser(UserManageVO userManageVO) throws Exception {
-		//패스워드 암호화
-		String pass = EgovFileScrty.encryptPassword(userManageVO.getPassword(), userManageVO.getEmplyrId());
-		userManageVO.setPassword(pass);
-
+		// 비밀번호는 updatePassword 에서만 변경한다.
 		userManageDAO.updateUser(userManageVO);
 	}
 

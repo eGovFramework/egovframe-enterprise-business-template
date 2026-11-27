@@ -73,6 +73,19 @@ public class EgovBBSAdminManageController {
 	EgovMessageSource egovMessageSource;
 
 	/**
+	 * 게시물 작성자 본인인지 확인한다.
+	 * 내부업무게시판관리에서는 관리자라도 본인이 등록한 글만 수정/삭제할 수 있다.
+	 *
+	 * @param user 현재 로그인한 사용자
+	 * @param article 대상 게시물
+	 * @return 작성자 본인이면 true
+	 */
+	private boolean isRegister(LoginVO user, BoardVO article) {
+		return user != null && user.getUniqId() != null && article != null
+				&& user.getUniqId().equals(article.getFrstRegisterId());
+	}
+
+	/**
 	 * XSS 방지 처리.
 	 *
 	 * @param data
@@ -135,9 +148,7 @@ public class EgovBBSAdminManageController {
 		
 		BoardMasterVO master = bbsAttrbService.selectBBSMasterInf(vo);
 		
-		//-------------------------------
 		// 방명록이면 방명록 URL로 forward
-		//-------------------------------
 		if (master.getBbsTyCode().equals("BBST04")) {
 			return "forward:/cop/bbs/selectGuestList.do";
 		}
@@ -161,9 +172,7 @@ public class EgovBBSAdminManageController {
 
 		paginationInfo.setTotalRecordCount(totCnt);
 
-		//-------------------------------
 		// 기본 BBS template 지정
-		//-------------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -195,8 +204,6 @@ public class EgovBBSAdminManageController {
 		}
 		// 조회수 증가 여부 지정
 		boardVO.setPlusCount(true);
-
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (boardVO.getSubPageIndex() != null && !boardVO.getSubPageIndex().equals("")) {
 			boardVO.setPlusCount(false);
 		}
@@ -207,9 +214,7 @@ public class EgovBBSAdminManageController {
 		model.addAttribute("result", vo);
 
 		model.addAttribute("sessionUniqId", user.getUniqId());
-		//----------------------------
 		// template 처리 (기본 BBS template 지정  포함)
-		//----------------------------
 		BoardMasterVO master = new BoardMasterVO();
 
 		master.setBbsId(boardVO.getBbsId());
@@ -254,9 +259,7 @@ public class EgovBBSAdminManageController {
 			model.addAttribute("bdMstr", bdMstr);
 		}
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bdMstr.getTmplatCours() == null || bdMstr.getTmplatCours().equals("")) {
 			bdMstr.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -297,9 +300,7 @@ public class EgovBBSAdminManageController {
 
 			model.addAttribute("bdMstr", master);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -368,9 +369,7 @@ public class EgovBBSAdminManageController {
 		model.addAttribute("bdMstr", master);
 		model.addAttribute("result", boardVO);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 			master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -411,9 +410,7 @@ public class EgovBBSAdminManageController {
 			model.addAttribute("bdMstr", master);
 			model.addAttribute("result", boardVO);
 
-			//----------------------------
 			// 기본 BBS template 지정
-			//----------------------------
 			if (master.getTmplatCours() == null || master.getTmplatCours().equals("")) {
 				master.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 			}
@@ -487,14 +484,17 @@ public class EgovBBSAdminManageController {
 		if (isAuthenticated) {
 			bmvo = bbsAttrbService.selectBBSMasterInf(master);
 			bdvo = bbsMngService.selectBoardArticle(boardVO);
+
+			// 등록자 본인만 수정폼을 조회할 수 있다.
+			if (!isRegister(user, bdvo)) {
+				return "cmm/error/accessDenied";
+			}
 		}
 
 		model.addAttribute("result", bdvo);
 		model.addAttribute("bdMstr", bmvo);
 
-		//----------------------------
 		// 기본 BBS template 지정
-		//----------------------------
 		if (bmvo.getTmplatCours() == null || bmvo.getTmplatCours().equals("")) {
 			bmvo.setTmplatCours("/css/egovframework/cop/bbs/egovBaseTemplate.css");
 		}
@@ -522,6 +522,12 @@ public class EgovBBSAdminManageController {
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
+
+		// 등록자 본인만 수정할 수 있다.
+		BoardVO existingBoard = bbsMngService.selectBoardArticle(boardVO);
+		if (!isRegister(user, existingBoard)) {
+			return "cmm/error/accessDenied";
+		}
 
 		String atchFileId = boardVO.getAtchFileId();
 
@@ -604,6 +610,12 @@ public class EgovBBSAdminManageController {
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
 
 		if (isAuthenticated) {
+			// 등록자 본인만 삭제할 수 있다.
+			BoardVO existingBoard = bbsMngService.selectBoardArticle(boardVO);
+			if (!isRegister(user, existingBoard)) {
+				return "cmm/error/accessDenied";
+			}
+
 			board.setLastUpdusrId(user.getUniqId());
 
 			bbsMngService.deleteBoardArticle(board);

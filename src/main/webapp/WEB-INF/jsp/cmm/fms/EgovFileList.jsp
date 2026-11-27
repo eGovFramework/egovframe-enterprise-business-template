@@ -20,7 +20,8 @@
 <script type="text/javascript">
 <!--
     function fn_egov_downFile(atchFileId, fileSn){
-        window.open("<c:url value='/cmm/fms/FileDown.do?atchFileId="+atchFileId+"&fileSn="+fileSn+"'/>");
+        var downloadUrl = "<c:url value='/cmm/fms/FileDown.do'/>";
+        window.open(downloadUrl + "?atchFileId=" + encodeURIComponent(atchFileId) + "&fileSn=" + encodeURIComponent(fileSn));
     }   
     
     function fn_egov_deleteFile(atchFileId, fileSn) {
@@ -34,6 +35,10 @@
             "fileSn": fileSn,
             "returnUrl": window.location.pathname + window.location.search
         };
+        // CSRF 토큰 (egov-security-config.properties 의 csrf = true)
+        <c:if test="${not empty _csrf}">
+        fields["<c:out value='${_csrf.parameterName}'/>"] = "<c:out value='${_csrf.token}'/>";
+        </c:if>
 
         for (var key in fields) {
             var input = document.createElement("input");

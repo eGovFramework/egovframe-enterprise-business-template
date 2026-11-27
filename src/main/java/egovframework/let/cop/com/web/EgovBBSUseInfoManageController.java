@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 
 import egovframework.com.cmm.LoginVO;
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.let.cop.com.service.BoardUseInf;
 import egovframework.let.cop.com.service.BoardUseInfVO;
 import egovframework.let.cop.com.service.EgovBBSUseInfoManageService;
@@ -49,6 +50,21 @@ public class EgovBBSUseInfoManageController {
 	protected EgovPropertyService propertyService;
 
 	/**
+	 * 로그인 사용자가 게시판 사용정보의 등록자 본인인지 확인한다.
+	 *
+	 * @param bbsId 게시판 ID
+	 * @param trgetId 대상 ID
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isBBSUseRegister(String bbsId, String trgetId) {
+		BoardUseInfVO searchVO = new BoardUseInfVO();
+		searchVO.setBbsId(bbsId);
+		searchVO.setTrgetId(trgetId);
+		BoardUseInfVO vo = bbsUseService.selectBBSUseInf(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
+	}
+
+	/**
 	 * 게시판 사용 정보를 삭제한다.
 	 *
 	 * @param bdUseVO
@@ -63,11 +79,14 @@ public class EgovBBSUseInfoManageController {
 
 		// 인증 서비스 확인
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (!isAuthenticated) {
 			model.addAttribute("message", "로그인이 필요합니다.");
 			return "uat/uia/EgovLoginUsr";
+		}
+
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSUseRegister(bdUseInf.getBbsId(), bdUseInf.getTrgetId())) {
+			return "cmm/error/accessDenied";
 		}
 
 		bbsUseService.deleteBBSUseInf(bdUseInf);
@@ -109,8 +128,6 @@ public class EgovBBSUseInfoManageController {
 		// 인증 서비스 확인
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (!isAuthenticated || user == null) {
 			model.addAttribute("message", "로그인이 필요합니다.");
 			return "uat/uia/EgovLoginUsr";
@@ -187,16 +204,20 @@ public class EgovBBSUseInfoManageController {
 	public String updateBBSUseInf(@ModelAttribute("searchVO") BoardUseInfVO bdUseVO, @Valid @ModelAttribute("boardUseInf") BoardUseInf boardUseInf,
 			BindingResult bindingResult, HttpServletRequest request, ModelMap model) {
 
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSUseRegister(boardUseInf.getBbsId(), boardUseInf.getTrgetId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		if (bindingResult.hasErrors()) {
 			BoardUseInfVO vo = bbsUseService.selectBBSUseInf(bdUseVO);
 			model.addAttribute("bdUseVO", vo);
+			model.addAttribute("isRegister", vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId()));
 			return "cop/com/EgovBoardUseInfInqire";
 		}
 
 		// 인증 서비스 확인
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (!isAuthenticated) {
 			model.addAttribute("message", "로그인이 필요합니다.");
 			return "uat/uia/EgovLoginUsr";
@@ -229,6 +250,8 @@ public class EgovBBSUseInfoManageController {
 		}
 
 		model.addAttribute("bdUseVO", vo);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", EgovAuthorHelper.isRegister(vo.getFrstRegisterId()));
 		return "cop/com/EgovBoardUseInfInqire";
 	}
 
@@ -284,6 +307,11 @@ public class EgovBBSUseInfoManageController {
 
 		String param_trgetId = (String) commandMap.get("param_trgetId");
 
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSUseRegister(boardUseInf.getBbsId(), param_trgetId)) {
+			return "cmm/error/accessDenied";
+		}
+
 		if (bindingResult.hasErrors()) {
 			bdUseVO.setTrgetId(param_trgetId);
 			bdUseVO.setTrgetType(boardUseInf.getTrgetType());
@@ -292,8 +320,6 @@ public class EgovBBSUseInfoManageController {
 
 		// 인증 서비스 확인
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (!isAuthenticated) {
 			model.addAttribute("message", "로그인이 필요합니다.");
 			return "uat/uia/EgovLoginUsr";
@@ -331,8 +357,6 @@ public class EgovBBSUseInfoManageController {
 		// 인증 서비스 확인
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (!isAuthenticated || user == null) {
 			model.addAttribute("message", "로그인이 필요합니다.");
 			return "uat/uia/EgovLoginUsr";

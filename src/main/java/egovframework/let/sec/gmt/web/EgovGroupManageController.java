@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.let.sec.gmt.service.EgovGroupManageService;
 import egovframework.let.sec.gmt.service.GroupManage;
@@ -107,7 +108,10 @@ public class EgovGroupManageController {
 	public String selectGroup(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, Model model)
 			throws Exception {
 
-	    model.addAttribute("groupManage", egovGroupManageService.selectGroup(groupManageVO));
+	    GroupManageVO result = egovGroupManageService.selectGroup(groupManageVO);
+	    model.addAttribute("groupManage", result);
+	    // 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+	    model.addAttribute("isRegister", result != null && EgovAuthorHelper.isRegister(result.getFrstRegisterId()));
 	    return "/sec/gmt/EgovGroupUpdate";
 	}
 
@@ -142,6 +146,8 @@ public class EgovGroupManageController {
 	    	groupManage.setGroupId(egovGroupIdGnrService.getNextStringId());
 	        groupManageVO.setGroupId(groupManage.getGroupId());
 
+	        // 등록자는 요청 파라미터가 아닌 로그인 사용자로 지정한다.
+	        groupManage.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 	        egovGroupManageService.insertGroup(groupManage, groupManageVO);
 
 	        status.setComplete();
@@ -160,6 +166,12 @@ public class EgovGroupManageController {
     @PostMapping(value = "/sec/gmt/EgovGroupUpdate.do")
 	public String updateGroup(final GroupManageVO groupManageVO, @Valid @ModelAttribute("groupManage") GroupManage groupManage,
 			BindingResult bindingResult, SessionStatus status, Model model, RedirectAttributes redirectAttributes) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isGroupRegister(groupManage.getGroupId())) {
+			return "cmm/error/accessDenied";
+		}
+		model.addAttribute("isRegister", true);
+
 
     	if (bindingResult.hasErrors()) { 
 			return "/sec/gmt/EgovGroupUpdate";
@@ -181,6 +193,11 @@ public class EgovGroupManageController {
     @PostMapping(value = "/sec/gmt/EgovGroupDelete.do")
 	public String deleteGroup(final GroupManageVO groupManageVO, @ModelAttribute("groupManage") GroupManage groupManage,
 			SessionStatus status, Model model, RedirectAttributes redirectAttributes) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isGroupRegister(groupManage.getGroupId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		egovGroupManageService.deleteGroup(groupManage);
 		status.setComplete();
 		redirectAttributes.addAttribute("message", egovMessageSource.getMessage("success.common.delete"));
@@ -199,6 +216,13 @@ public class EgovGroupManageController {
 	public String deleteGroupList(@RequestParam("groupIds") String groupIds, final GroupManageVO groupManageVO,
 			@ModelAttribute("groupManage") GroupManage groupManage, SessionStatus status, Model model, RedirectAttributes redirectAttributes)
 			throws Exception {
+		// 등록자 본인이 등록한 정보만 삭제할 수 있다. (하나라도 아니면 전체 거부)
+		for (String key : groupIds.split(";")) {
+			if (!isGroupRegister(key)) {
+				return "cmm/error/accessDenied";
+			}
+		}
+
     	String [] strGroupIds = groupIds.split(";");
     	for(int i=0; i<strGroupIds.length;i++) {
     		groupManage.setGroupId(strGroupIds[i]);
@@ -256,5 +280,18 @@ public class EgovGroupManageController {
     	redirectAttributes.addAttribute("searchKeyword", groupManageVO.getSearchKeyword());
     	redirectAttributes.addAttribute("pageIndex", groupManageVO.getPageIndex());
     	redirectAttributes.addAttribute("groupId", groupManageVO.getGroupId());
+	}
+
+	/**
+	 * 로그인 사용자가 해당 정보의 등록자 본인인지 확인한다.
+	 *
+	 * @param key 대상 키
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isGroupRegister(String key) throws Exception {
+		GroupManageVO searchVO = new GroupManageVO();
+		searchVO.setGroupId(key);
+		GroupManageVO vo = egovGroupManageService.selectGroup(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
 	}
 }

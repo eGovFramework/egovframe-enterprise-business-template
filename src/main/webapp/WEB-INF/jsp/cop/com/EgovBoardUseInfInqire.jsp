@@ -171,7 +171,9 @@
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="<c:url value='/cop/com/updateBBSUseInf2.do'/>" class="btn btn_blue_46 w_100" onclick="fn_egov_updt_bbsUseInf();"><spring:message code="button.save"/></a><!-- 저장 -->
+                                        </c:if>
                                         <a href="<c:url value='/cop/com/selectBBSUseInfs.do'/>" class="btn btn_blue_46 w_100" onclick="fn_egov_select_bbsUseInfs();"><spring:message code="button.list"/></a><!-- 목록 -->
                                     </div>
                                 </div>

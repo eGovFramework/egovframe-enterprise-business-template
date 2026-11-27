@@ -163,13 +163,17 @@ function fnDelete(){
                                 <!-- 목록/저장버튼  -->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                    	<c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                     	<c:if test="${result.useAt == 'Y'}">
                                         	<a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fnDelete(); return false;"><spring:message code='button.delete' /></a><!-- 삭제 -->
                                         </c:if>
+                                    	</c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fnModify(); return false;"><spring:message code='button.update' /></a><!-- 수정 -->
+                                        </c:if>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fnList(); return false;"><spring:message code='button.list' /></a><!-- 목록 -->
                                     </div>
                                 </div>

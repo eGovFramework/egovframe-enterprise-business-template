@@ -9,6 +9,7 @@
         <result property="authorNm" column="AUTHOR_NM"/>
         <result property="authorDc" column="AUTHOR_DC"/>
         <result property="authorCreatDe" column="AUTHOR_CREAT_DE"/>
+        <result property="frstRegisterId" column="frstRegisterId"/>
     </resultMap>
 
     <select id="authorManageDAO.selectAuthorList" parameterType="egovframework.let.sec.ram.service.AuthorManageVO" resultMap="author">
@@ -26,11 +27,11 @@
     <insert id="authorManageDAO.insertAuthor" parameterType="egovframework.let.sec.ram.service.AuthorManage">
         
             INSERT INTO LETTNAUTHORINFO 
-                  ( AUTHOR_CODE
+                  ( FRST_REGISTER_ID, AUTHOR_CODE
                   , AUTHOR_NM
                   , AUTHOR_DC
                   , AUTHOR_CREAT_DE )
-           VALUES ( #{authorCode}
+           VALUES ( #{frstRegisterId}, #{authorCode}
                   , #{authorNm}
                   , #{authorDc}
                   , NOW()::timestamp(0))
@@ -55,7 +56,7 @@
     
     <select id="authorManageDAO.selectAuthor" resultMap="author">
         
-            SELECT AUTHOR_CODE, AUTHOR_NM, AUTHOR_DC, AUTHOR_CREAT_DE
+            SELECT FRST_REGISTER_ID AS frstRegisterId, AUTHOR_CODE, AUTHOR_NM, AUTHOR_DC, AUTHOR_CREAT_DE
               FROM LETTNAUTHORINFO 
              WHERE AUTHOR_CODE=#{authorCode}
         

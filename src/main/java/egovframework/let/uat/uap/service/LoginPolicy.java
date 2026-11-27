@@ -72,6 +72,10 @@ public class LoginPolicy extends ComDefaultVO {
 	 * 등록여부
 	 */	
     private String regYn;
+	/**
+	 * 최초등록자 ID
+	 */
+	private String frstRegisterId;
     
 	/**
 	 * @return the emplyrId
@@ -187,4 +191,16 @@ public class LoginPolicy extends ComDefaultVO {
     public String toString() {
     	return ToStringBuilder.reflectionToString(this);
     }
+	/**
+	 * @return the frstRegisterId
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+	/**
+	 * @param frstRegisterId the frstRegisterId to set
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
+	}
 }

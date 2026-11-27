@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.ComDefaultVO;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.LoginVO;
@@ -76,6 +77,8 @@ public class EgovProgrmManageController {
 		searchVO.setSearchKeyword(tmp_progrmNm);
 		ProgrmManageVO progrmManageVO = progrmManageService.selectProgrm(searchVO);
 		model.addAttribute("progrmManageVO", progrmManageVO);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", progrmManageVO != null && EgovAuthorHelper.isRegister(progrmManageVO.getFrstRegisterId()));
 		return "sym/prm/EgovProgramListDetailSelectUpdt";
 	}
 
@@ -137,11 +140,16 @@ public class EgovProgrmManageController {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 			return "uat/uia/EgovLoginUsr";
 		}
-		// 26.03.23 KISA 보안취약점 조치 : null check 추가
 		String[] delProgrmFileNm = checkedProgrmFileNmForDel != null ? checkedProgrmFileNmForDel.split(",") : new String[0];
 		if (delProgrmFileNm.length == 0) {
 			resultMsg = egovMessageSource.getMessage("fail.common.delete");
 		} else {
+			// 등록자 본인이 등록한 프로그램만 삭제할 수 있다. (하나라도 아니면 전체 거부)
+			for (String progrmFileNm : delProgrmFileNm) {
+				if (!isProgrmRegister(progrmFileNm)) {
+					return "cmm/error/accessDenied";
+				}
+			}
 			progrmManageService.deleteProgrmManageList(checkedProgrmFileNmForDel);
 			resultMsg = egovMessageSource.getMessage("success.common.delete");
 		}
@@ -193,6 +201,8 @@ public class EgovProgrmManageController {
 		if (progrmManageVO.getProgrmDc() == null || progrmManageVO.getProgrmDc().equals("")) {
 			progrmManageVO.setProgrmDc(" ");
 		}
+		// 등록자는 요청 파라미터가 아닌 로그인 사용자로 지정한다.
+		progrmManageVO.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 		progrmManageService.insertProgrm(progrmManageVO);
 		String resultMsg = egovMessageSource.getMessage("success.common.insert");
 		redirectAttributes.addAttribute("resultMsg", resultMsg);
@@ -221,8 +231,14 @@ public class EgovProgrmManageController {
 			return "uat/uia/EgovLoginUsr";
 		}
 
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isProgrmRegister(progrmManageVO.getProgrmFileNm())) {
+			return "cmm/error/accessDenied";
+		}
+
 		if (bindingResult.hasErrors()) {
 			model.addAttribute("progrmManageVO", progrmManageVO);
+			model.addAttribute("isRegister", true);
 			return "sym/prm/EgovProgramListDetailSelectUpdt";
 		}
 		if (progrmManageVO.getProgrmDc() == null || progrmManageVO.getProgrmDc().equals("")) {
@@ -250,6 +266,10 @@ public class EgovProgrmManageController {
 		if (!isAuthenticated) {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 			return "uat/uia/EgovLoginUsr";
+		}
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isProgrmRegister(progrmManageVO.getProgrmFileNm())) {
+			return "cmm/error/accessDenied";
 		}
 		progrmManageService.deleteProgrm(progrmManageVO);
 		resultMsg = egovMessageSource.getMessage("success.common.delete");
@@ -400,8 +420,6 @@ public class EgovProgrmManageController {
 			sLocationUrl = "forward:/sym/prm/EgovProgramChangRequstDetailSelect.do";
 			return sLocationUrl;
 		}
-
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (progrmManageDtlVO.getRqesterPersonId() != null && progrmManageDtlVO.getRqesterPersonId().equals(loginVO.getId())) {
 			if (progrmManageDtlVO.getChangerqesterCn() == null || progrmManageDtlVO.getChangerqesterCn().equals("")) {
 				progrmManageDtlVO.setChangerqesterCn(" ");
@@ -439,9 +457,7 @@ public class EgovProgrmManageController {
 		}
 		//로그인 객체 선언
 		LoginVO loginVO = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (progrmManageDtlVO.getRqesterPersonId() != null && progrmManageDtlVO.getRqesterPersonId().equals(loginVO.getId())) {
-			//progrmManageDtlVO.setRqesterPersonId(user.getId());
 			model.addAttribute("resultMsg", egovMessageSource.getMessage("success.common.delete"));
 			progrmManageService.deleteProgrmChangeRequst(progrmManageDtlVO);
 			sLocationUrl = "forward:/sym/prm/EgovProgramChangeRequstSelect.do";
@@ -481,7 +497,6 @@ public class EgovProgrmManageController {
 		searchVO.setLastIndex(paginationInfo.getLastRecordIndex());
 		searchVO.setRecordCountPerPage(paginationInfo.getRecordCountPerPage());
 
-		//List list_changerequst = progrmManageService.selectChangeRequstProcessList(searchVO);
 		model.addAttribute("list_changerequst", progrmManageService.selectChangeRequstProcessList(searchVO));
 
 		int totCnt = progrmManageService.selectChangeRequstProcessListTotCnt(searchVO);
@@ -543,7 +558,6 @@ public class EgovProgrmManageController {
 		}
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (progrmManageDtlVO.getOpetrId() != null && progrmManageDtlVO.getOpetrId().equals(user.getId())) {
 			if (progrmManageDtlVO.getChangerqesterCn() == null || progrmManageDtlVO.getChangerqesterCn().equals("")) {
 				progrmManageDtlVO.setChangerqesterCn(" ");
@@ -554,28 +568,6 @@ public class EgovProgrmManageController {
 			progrmManageService.updateProgrmChangeRequstProcess(progrmManageDtlVO);
 			model.addAttribute("resultMsg", egovMessageSource.getMessage("success.common.update"));
 
-			//ProgrmManageDtlVO vo = new ProgrmManageDtlVO();
-			//vo = progrmManageService.selectRqesterEmail(progrmManageDtlVO);
-			//String sTemp = null;
-			//if(progrmManageDtlVO.getProcessSttus().equals("A")){
-			//	sTemp = "신청중";
-			//}else if(progrmManageDtlVO.getProcessSttus().equals("P")){
-			//	sTemp = "진행중";
-			//}else if(progrmManageDtlVO.getProcessSttus().equals("R")){
-			//	sTemp = "반려";
-			//}else if(progrmManageDtlVO.getProcessSttus().equals("C")){
-			//	sTemp = "처리완료";
-			//}else{
-			//	sTemp = "";
-			//}
-			// 프로그램 변경요청 사항을 이메일로  발송한다.(메일연동솔루션 활용)
-			//SndngMailVO sndngMailVO = new SndngMailVO();
-			//sndngMailVO.setDsptchPerson(user.getId());
-			//sndngMailVO.setRecptnPerson(vo.getTmp_Email());
-			//sndngMailVO.setSj("프로그램변경요청  처리.");
-			//sndngMailVO.setEmailCn("프로그램 변경요청 사항이  "+sTemp+"(으)로 처리 되었습니다.");
-			//sndngMailVO.setAtchFileId(null);
-			//result = sndngMailRegistService.insertSndngMail(sndngMailVO);
 			sLocationUrl = "forward:/sym/prm/EgovProgramChangeRequstProcessListSelect.do";
 		} else {
 			model.addAttribute("resultMsg", "수정이 실패하였습니다. 변경요청처리 수정은 변경처리해당 담당자만 처리가능합니다.");
@@ -708,4 +700,16 @@ public class EgovProgrmManageController {
 
 	}
 
+	/**
+	 * 로그인 사용자가 해당 프로그램의 등록자 본인인지 확인한다.
+	 *
+	 * @param progrmFileNm 프로그램파일명
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isProgrmRegister(String progrmFileNm) throws Exception {
+		ComDefaultVO searchVO = new ComDefaultVO();
+		searchVO.setSearchKeyword(progrmFileNm);
+		ProgrmManageVO vo = progrmManageService.selectProgrm(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
+	}
 }

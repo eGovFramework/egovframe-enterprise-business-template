@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.let.sec.ram.service.AuthorManage;
 import egovframework.let.sec.ram.service.AuthorManageVO;
@@ -102,7 +103,10 @@ public class EgovAuthorManageController {
 
 		authorManageVO.setAuthorCode(authorCode);
 
-		model.addAttribute("authorManage", egovAuthorManageService.selectAuthor(authorManageVO));
+		AuthorManageVO result = egovAuthorManageService.selectAuthor(authorManageVO);
+		model.addAttribute("authorManage", result);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", result != null && EgovAuthorHelper.isRegister(result.getFrstRegisterId()));
 		model.addAttribute("message", egovMessageSource.getMessage("success.common.select"));
 		return "/sec/ram/EgovAuthorUpdate";
 	}
@@ -134,6 +138,8 @@ public class EgovAuthorManageController {
 			model.addAttribute("authorManage", authorManage);
 			return "/sec/ram/EgovAuthorInsert";
 		} else {
+			// 등록자는 요청 파라미터가 아닌 로그인 사용자로 지정한다.
+			authorManage.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 			egovAuthorManageService.insertAuthor(authorManage);
 			status.setComplete();
 			redirectAttributes.addAttribute("message", egovMessageSource.getMessage("success.common.insert"));
@@ -153,6 +159,12 @@ public class EgovAuthorManageController {
 	public String updateAuthor(final AuthorManageVO authorManageVO,
 			@Valid @ModelAttribute("authorManage") AuthorManage authorManage, BindingResult bindingResult,
 			SessionStatus status, Model model, RedirectAttributes redirectAttributes) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isAuthorRegister(authorManage.getAuthorCode())) {
+			return "cmm/error/accessDenied";
+		}
+		model.addAttribute("isRegister", true);
+
 
 		if (bindingResult.hasErrors()) {
 			return "/sec/ram/EgovAuthorUpdate";
@@ -175,6 +187,11 @@ public class EgovAuthorManageController {
 	public String deleteAuthor(final AuthorManageVO authorManageVO,
 			@ModelAttribute("authorManage") AuthorManage authorManage, SessionStatus status, Model model, RedirectAttributes redirectAttributes)
 			throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isAuthorRegister(authorManage.getAuthorCode())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		egovAuthorManageService.deleteAuthor(authorManage);
 		status.setComplete();
@@ -194,6 +211,13 @@ public class EgovAuthorManageController {
 	public String deleteAuthorList(@RequestParam("authorCodes") String authorCodes, final AuthorManageVO authorManageVO,
 			@ModelAttribute("authorManage") AuthorManage authorManage, SessionStatus status, Model model, RedirectAttributes redirectAttributes)
 			throws Exception {
+		// 등록자 본인이 등록한 정보만 삭제할 수 있다. (하나라도 아니면 전체 거부)
+		for (String key : authorCodes.split(";")) {
+			if (!isAuthorRegister(key)) {
+				return "cmm/error/accessDenied";
+			}
+		}
+
 
 		String[] strAuthorCodes = authorCodes.split(";");
 		for (int i = 0; i < strAuthorCodes.length; i++) {
@@ -221,5 +245,18 @@ public class EgovAuthorManageController {
 		redirectAttributes.addAttribute("searchKeyword", authorManageVO.getSearchKeyword());
 		redirectAttributes.addAttribute("pageIndex", authorManageVO.getPageIndex());
 		redirectAttributes.addAttribute("authorCode", authorManageVO.getAuthorCode());
+	}
+
+	/**
+	 * 로그인 사용자가 해당 정보의 등록자 본인인지 확인한다.
+	 *
+	 * @param key 대상 키
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isAuthorRegister(String key) throws Exception {
+		AuthorManageVO searchVO = new AuthorManageVO();
+		searchVO.setAuthorCode(key);
+		AuthorManageVO vo = egovAuthorManageService.selectAuthor(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
 	}
 }

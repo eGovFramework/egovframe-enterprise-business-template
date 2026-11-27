@@ -47,7 +47,7 @@
 
 	<select id="selectProgrm_D" parameterType="comDefaultVO" resultType="egovframework.let.sym.prm.service.ProgrmManageVO">
 		
-			SELECT
+			SELECT FRST_REGISTER_ID AS frstRegisterId,
 				  PROGRM_FILE_NM AS "progrmFileNm" 
 				, PROGRM_STRE_PATH AS "progrmStrePath" 
 				, PROGRM_KOREAN_NM AS "progrmKoreanNm" 
@@ -61,12 +61,12 @@
 	<insert id="insertProgrm_S">
 		
 			INSERT INTO LETTNPROGRMLIST 
-				( PROGRM_FILE_NM
+				( FRST_REGISTER_ID, PROGRM_FILE_NM
 				  , PROGRM_STRE_PATH
 				  , PROGRM_KOREAN_NM
 				  , PROGRM_DC
 				  , URL )
-			VALUES ( #{progrmFileNm}
+			VALUES ( #{frstRegisterId}, #{progrmFileNm}
 				  , #{progrmStrePath}
 				  , #{progrmKoreanNm}
 				  , #{progrmDc}
@@ -91,6 +91,14 @@
 			WHERE PROGRM_FILE_NM=#{progrmFileNm}                 
 		                                
 	</delete> 
+
+	<!-- 일괄삭제 대상 프로그램 중 등록자가 아닌 건수 조회 -->
+	<select id="selectProgrmNotRegisterCnt" parameterType="egovframework.let.sym.prm.service.ProgrmManageVO" resultType="int">
+		SELECT COUNT(PROGRM_FILE_NM)
+		  FROM LETTNPROGRMLIST
+		 WHERE PROGRM_FILE_NM &lt;&gt; 'dir'
+		   AND (FRST_REGISTER_ID IS NULL OR FRST_REGISTER_ID &lt;&gt; #{frstRegisterId})
+	</select>
 
 	<delete id="deleteAllProgrm">
 		                          

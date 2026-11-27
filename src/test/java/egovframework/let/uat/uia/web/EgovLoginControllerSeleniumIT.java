@@ -48,11 +48,8 @@ class EgovLoginControllerSeleniumIT {
 	@BeforeEach
 	public void setup() {
 		try {
+			// Edge/Firefox/Safari: EdgeDriver, FirefoxDriver, SafariDriver
 			driver = new ChromeDriver();
-//			driver = new EdgeDriver();
-//			driver = new FirefoxDriver();
-//			driver = new InternetExplorerDriver();
-//			driver = new SafariDriver();
 		} catch (WebDriverException e) {
 			Assumptions.abort("WebDriver를 실행할 수 없어 테스트를 건너뜁니다.");
 		}

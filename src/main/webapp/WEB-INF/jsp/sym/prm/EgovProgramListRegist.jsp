@@ -107,7 +107,7 @@ function insertProgramListManage(form) {
                                 </div>
                                 <!--// Location -->
 
-								<form:form modelAttribute="progrmManageVO" action="/sym/prm/EgovProgramListRegist.do" method="post" >
+								<form:form modelAttribute="progrmManageVO" action="${pageContext.request.contextPath}/sym/prm/EgovProgramListRegist.do" method="post" >
 
                                 <h1 class="tit_1">내부시스템관리</h1>
 

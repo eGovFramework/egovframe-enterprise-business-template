@@ -65,12 +65,9 @@ public class EgovLoginLogController {
 		loginLog.setFirstIndex(paginationInfo.getFirstRecordIndex());
 		loginLog.setLastIndex(paginationInfo.getLastRecordIndex());
 		loginLog.setRecordCountPerPage(paginationInfo.getRecordCountPerPage());
-		
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (loginLog.getSearchBgnDe() != null) {
 			loginLog.setSearchBgnDe(loginLog.getSearchBgnDe().replaceAll("-", ""));
 		}
-		// 26.03.04 KISA 보안취약점 조치 : null check 추가
 		if (loginLog.getSearchEndDe() != null) {
 			loginLog.setSearchEndDe(loginLog.getSearchEndDe().replaceAll("-", ""));
 		}
@@ -97,8 +94,6 @@ public class EgovLoginLogController {
 	@RequireAdmin
 	@GetMapping(value = "/sym/log/clg/InqireLoginLog.do")
 	public String selectLoginLog(@ModelAttribute("searchVO") LoginLog loginLog, @RequestParam("logId") String logId, ModelMap model) throws Exception {
-
-		// 26.03.23 KISA 보안취약점 조치 : null check 추가
 		loginLog.setLogId(logId != null ? logId.trim() : "");
 
 		LoginLog vo = loginLogService.selectLoginLog(loginLog);

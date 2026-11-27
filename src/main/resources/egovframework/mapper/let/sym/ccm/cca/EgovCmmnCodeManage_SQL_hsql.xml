@@ -46,12 +46,13 @@
 
 	<select id="selectCmmnCodeDetail" parameterType="egovframework.let.sym.ccm.cca.service.CmmnCode" resultType="egovframework.let.sym.ccm.cca.service.CmmnCode">
 		
-            SELECT  B.CL_CODE_NM clCodeNm
-                 ,  A.CL_CODE    clCode
-                 ,  A.CODE_ID    codeId
-			     ,  A.CODE_ID_NM codeIdNm
-                 ,  A.CODE_ID_DC codeIdDc
-                 ,  A.USE_AT     useAt
+            SELECT  B.CL_CODE_NM "clCodeNm"
+                 ,  A.CL_CODE    "clCode"
+                 ,  A.CODE_ID    "codeId"
+			     ,  A.CODE_ID_NM "codeIdNm"
+                 ,  A.CODE_ID_DC "codeIdDc"
+                 ,  A.USE_AT     "useAt"
+                 ,  A.FRST_REGISTER_ID "frstRegisterId"
 			  FROM  LETTCCMMNCODE   A
 			     ,  LETTCCMMNCLCODE B
 			 WHERE  A.CL_CODE = B.CL_CODE

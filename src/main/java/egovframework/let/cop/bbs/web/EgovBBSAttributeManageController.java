@@ -21,6 +21,7 @@ import org.springframework.web.bind.support.SessionStatus;
 import egovframework.com.cmm.ComDefaultCodeVO;
 import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.service.EgovCmmUseService;
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.let.cop.bbs.service.BoardMaster;
 import egovframework.let.cop.bbs.service.BoardMasterVO;
 import egovframework.let.cop.bbs.service.EgovBBSAttributeManageService;
@@ -198,6 +199,19 @@ public class EgovBBSAttributeManageController {
 	}
 
 	/**
+	 * 로그인 사용자가 게시판 마스터의 등록자 본인인지 확인한다.
+	 *
+	 * @param bbsId 게시판 ID
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isBBSMasterRegister(String bbsId) {
+		BoardMaster searchVO = new BoardMaster();
+		searchVO.setBbsId(bbsId);
+		BoardMasterVO vo = bbsAttrbService.selectBBSMasterInf(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
+	}
+
+	/**
 	 * 게시판 마스터 상세내용을 조회한다.
 	 *
 	 * @param boardMasterVO
@@ -209,6 +223,8 @@ public class EgovBBSAttributeManageController {
 		BoardMasterVO vo = bbsAttrbService.selectBBSMasterInf(searchVO);
 
 		model.addAttribute("result", vo);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId()));
 
 		String flag = propertyService.getString("Globals.addedOptions");
 		if (flag != null && flag.trim().equalsIgnoreCase("true")) {
@@ -229,6 +245,11 @@ public class EgovBBSAttributeManageController {
 	@PostMapping("/cop/bbs/UpdateBBSMasterInf.do")
 	public String updateBBSMasterInf(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
 			@Valid @ModelAttribute("boardMaster") BoardMaster boardMaster, BindingResult bindingResult, ModelMap model) {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSMasterRegister(boardMaster.getBbsId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -237,6 +258,7 @@ public class EgovBBSAttributeManageController {
 			BoardMasterVO vo = bbsAttrbService.selectBBSMasterInf(boardMasterVO);
 
 			model.addAttribute("result", vo);
+			model.addAttribute("isRegister", true);
 
 			return "cop/bbs/EgovBoardMstrUpdt";
 		}
@@ -267,6 +289,11 @@ public class EgovBBSAttributeManageController {
 	 */
 	@PostMapping("/cop/bbs/DeleteBBSMasterInf.do")
 	public String deleteBBSMasterInf(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, @ModelAttribute("boardMaster") BoardMaster boardMaster, SessionStatus status) {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSMasterRegister(boardMaster.getBbsId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
@@ -449,6 +476,11 @@ public class EgovBBSAttributeManageController {
 	public String updateBBSMasterInfByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
 		@Valid @ModelAttribute("boardMaster") BoardMaster boardMaster,
 		BindingResult bindingResult, ModelMap model) {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSMasterRegister(boardMaster.getBbsId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		checkAuthority(boardMasterVO); // server-side 권한 확인
 
@@ -461,6 +493,7 @@ public class EgovBBSAttributeManageController {
 			vo = bbsAttrbService.selectBBSMasterInf(boardMasterVO);
 
 			model.addAttribute("result", vo);
+			model.addAttribute("isRegister", true);
 
 			return "cop/bbs/EgovBoardMstrUpdt";
 		}
@@ -526,6 +559,11 @@ public class EgovBBSAttributeManageController {
 	public String deleteBBSMasterInfByTrget(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO,
 		@ModelAttribute("boardMaster") BoardMaster boardMaster,
 		SessionStatus status) {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isBBSMasterRegister(boardMaster.getBbsId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		checkAuthority(boardMasterVO); // server-side 권한 확인
 

@@ -364,13 +364,19 @@ function fn_egov_modal_remove() {
 								<!-- 목록/저장버튼  -->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="<c:url value='/uss/umt/user/EgovUserDelete.do'/>" class="btn btn_skyblue_h46 w_100" onclick="fnDeleteUser('<c:out value='${userManageVO.userTy}'/>:<c:out value='${userManageVO.uniqId}'/>');"><spring:message code="button.delete" /></a><!-- 삭제 -->
+                                        </c:if>
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="<c:url value='/uss/umt/user/EgovUserPasswordUpdtView.do'/>" class="btn btn_skyblue_h46 w_100" onclick="fnPasswordMove();"><spring:message code="button.passwordUpdate" /></a><!-- 비밀번호변경 -->
+                                        </c:if>
                                         <a href="" class="btn btn_skyblue_h46 w_100" onclick="event.preventDefault(); document.userManageVO.reset();"><spring:message code="button.reset" /></a><!-- 초기화 -->
                                     </div>
 
                                     <div class="right_col btn1">
+                                         <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                          <a href="" class="btn btn_blue_46 w_100" onclick="fnUpdate();"><spring:message code="button.save" /></a><!-- 저장 -->
+                                         </c:if>
                                         <a href="<c:url value='/uss/umt/user/EgovUserManage.do'/>" class="btn btn_blue_46 w_100" onclick="fnListPage();"><spring:message code="button.list" /></a><!-- 목록 -->
                                     </div>
                                 </div>

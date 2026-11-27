@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import egovframework.com.cmm.service.EgovFileMngService;
 import egovframework.com.cmm.service.EgovProperties;
 import egovframework.com.cmm.service.FileVO;
+import egovframework.com.cmm.service.impl.EgovFileAuthServiceImpl;
+import egovframework.com.cmm.util.EgovFileTokenUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -59,6 +61,9 @@ public class EgovFileMngController {
 
 	@Resource(name = "EgovFileMngService")
 	private EgovFileMngService fileService;
+
+	@Resource(name = "EgovFileAuthService")
+	private EgovFileAuthServiceImpl fileAuthService;
 
 	// 주의 : 반드시 기본값 "egovframe"을 다른것으로 변경하여 사용하시기 바랍니다.
 	public static final String ALGORITHM_KEY = EgovProperties.getProperty("Globals.File.algorithmKey");
@@ -118,6 +123,11 @@ public class EgovFileMngController {
 			HttpServletRequest request,
 			ModelMap model) {
 
+		// 수정용(삭제 버튼 포함) 목록은 로그인 사용자에게만 제공한다.
+		if (!Boolean.TRUE.equals(EgovUserDetailsHelper.isAuthenticated())) {
+			return "cmm/error/accessDenied";
+		}
+
 		String param_atchFileId = (String) commandMap.get("param_atchFileId");
 		byte[] encrypted_atchFileId = Base64.getDecoder().decode(param_atchFileId);
 		String decodedAtchFileId = "";
@@ -158,12 +168,26 @@ public class EgovFileMngController {
 	public String deleteFileInf(@ModelAttribute("searchVO") FileVO fileVO, @RequestParam("returnUrl") String returnUrl,
 			HttpServletRequest request, ModelMap model) {
 
-		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		if (!isAuthenticated) {
-			return "redirect:/cmm/main/mainPage.do";
+		if (!Boolean.TRUE.equals(EgovUserDetailsHelper.isAuthenticated())) {
+			return "redirect:/uat/uia/egovLoginUsr.do";
 		}
 
+		// 암호화된 첨부파일 ID만 허용하고, 등록자 본인(또는 관리자)만 삭제할 수 있도록 검증한다 (IDOR 방지)
+		// fileVO.atchFileId 는 EgovBindingInitializer(EgovAtchFileIdPropertyEditor)가 이미 복호화한 값이므로
+		// 암호화 여부를 판단할 수 있도록 요청 파라미터 원본을 검증한다.
+		String decodedAtchFileId;
+		try {
+			decodedAtchFileId = EgovFileTokenUtil.decodeFileToken(request.getParameter("atchFileId"),
+					request.getSession().getId(), cryptoService, ALGORITHM_KEY, false).getAtchFileId();
+		} catch (RuntimeException e) {
+			// 토큰 누락·평문 ID·Base64/복호화 실패
+			LOGGER.debug("Invalid file token: {}", e.getMessage());
+			return "cmm/error/accessDenied";
+		}
+		if (!fileAuthService.canAccess(decodedAtchFileId)) {
+			return "cmm/error/accessDenied";
+		}
+		fileVO.setAtchFileId(decodedAtchFileId);
 		fileService.deleteFileInf(fileVO);
 
 		// 오픈 리다이렉트(CWE-601) 방지 - 외부 URL이나 프로토콜 상대경로가 아닌
@@ -172,11 +196,7 @@ public class EgovFileMngController {
 			return "redirect:/cmm/main/mainPage.do";
 		}
 
-		// --------------------------------------------
 		// contextRoot가 있는 경우 제외 시켜야 함
-		// --------------------------------------------
-		//// return "forward:/cmm/fms/selectFileInfs.do";
-		// return "forward:" + returnUrl;
 
 		String contextPath = request.getContextPath() == null ? "" : request.getContextPath();
 		String redirectUrl = returnUrl;
@@ -269,7 +289,7 @@ public class EgovFileMngController {
 			try {
 				byte[] encrypted_atchFileId = Base64.getDecoder().decode(base64AtchFileId);
 				returnVal = new String(cryptoService.decrypt(encrypted_atchFileId, ALGORITHM_KEY));
-			} catch (IllegalArgumentException e) { // 26.03.04 KISA 보안취약점 조치 : 구체적 Exception 추가
+			} catch (IllegalArgumentException e) {
 				// Base64 디코딩 실패 또는 패스워드 불일치
 				LOGGER.debug(e.getMessage());
 			} catch (RuntimeException e) {

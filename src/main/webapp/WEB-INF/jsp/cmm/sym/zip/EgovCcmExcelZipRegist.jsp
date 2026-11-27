@@ -57,7 +57,7 @@ function fn_egov_regist_ExcelZip(){
         abort;
     } 
     
-    varForm.action           = "/sym/ccm/zip/EgovCcmExcelZipRegist.do";
+    varForm.action           = "<c:url value='/sym/ccm/zip/EgovCcmExcelZipRegist.do'/>";
     varForm.submit();
 
 }

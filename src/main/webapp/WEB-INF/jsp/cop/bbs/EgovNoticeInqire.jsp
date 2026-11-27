@@ -225,7 +225,8 @@
 									<!-- 목록/저장버튼  -->
                                     <div class="board_view_bot">
                                         <div class="left_col btn3">
-                                        	<c:if test="${result.frstRegisterId == sessionUniqId}">
+                                        	<%-- 관리자: 본인 글 / 일반 사용자(ROLE_USER): 본인이 작성한 답글만 수정/삭제 가능 --%>
+                                        	<c:if test="${result.frstRegisterId == sessionUniqId and (isAdmin or result.replyAt == 'Y')}">
 	                                            <a href="" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_moveUpdt_notice();">수정</a><!-- 수정 -->
 	                                            <a href="" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_notice();">삭제</a><!-- 삭제 -->
                                             </c:if>

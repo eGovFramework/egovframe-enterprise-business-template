@@ -133,7 +133,6 @@ public class EgovAuthorGroupController {
     	}
 
         status.setComplete();
-        //redirectAttributes.addAttribute("message", egovMessageSource.getMessage("success.common.insert"));		
         addAttributeSearch(authorGroupVO, redirectAttributes);
 		return "redirect:/sec/rgm/EgovAuthorGroupList.do";
 	}

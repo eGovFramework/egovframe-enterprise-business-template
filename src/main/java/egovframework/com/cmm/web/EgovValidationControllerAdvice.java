@@ -134,7 +134,6 @@ public class EgovValidationControllerAdvice {
 			
 			// 사용자가 명시적으로 지정한 메시지
 			return message;
-			// 26.03.04 KISA 보안취약점 조치 : 구체적 Exception 추가
 		} catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
 			return null;
 		}
@@ -320,7 +319,6 @@ public class EgovValidationControllerAdvice {
 	 * @return 속성 값 (Integer), 없으면 null
 	 */
 	private Integer getAnnotationValue(ConstraintViolation<Object> violation, String attributeName) {
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		Object value = violation.getConstraintDescriptor()
 			.getAttributes()
 			.get(attributeName);
@@ -340,7 +338,6 @@ public class EgovValidationControllerAdvice {
 	 * @return 메시지
 	 */
 	private String getValidationMessage(String messageKey, String defaultMessage) {
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		return egovMessageSource.getReloadableResourceBundleMessageSource().getMessage(messageKey, null, defaultMessage,
 				Locale.getDefault());
 	}
@@ -354,7 +351,6 @@ public class EgovValidationControllerAdvice {
 	 * @return 메시지
 	 */
 	private String getValidationMessage(String messageKey, String defaultMessage, Object[] args) {
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		return egovMessageSource.getReloadableResourceBundleMessageSource().getMessage(messageKey, args, defaultMessage,
 				Locale.getDefault());
 	}

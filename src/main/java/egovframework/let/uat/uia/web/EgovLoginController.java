@@ -42,6 +42,11 @@ public class EgovLoginController {
 	@RequestMapping(value = "/uat/uia/egovLoginUsr.do")
 	public String loginUsrView(@ModelAttribute("loginVO") LoginVO loginVO, HttpServletRequest request,
 			HttpServletResponse response, ModelMap model) throws Exception {
+		// 로그인 실패 리다이렉트(EgovSpringSecurityLoginFilter, loginFailureUrl)
+		if (request.getParameter("login_error") != null) {
+			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
+		}
+
 		String message = request.getParameter("loginMessage");
 		if (message != null) {
 			if ("expired".equals(message)) {

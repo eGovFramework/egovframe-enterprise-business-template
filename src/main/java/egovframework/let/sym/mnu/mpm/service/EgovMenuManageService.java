@@ -123,6 +123,13 @@ public interface EgovMenuManageService {
 	boolean menuBndeAllDelete();
 
 	/**
+	 * 일괄삭제(초기화) 대상 메뉴/프로그램이 모두 지정한 등록자가 등록한 것인지 확인한다.
+	 * @param frstRegisterId 등록자 고유ID
+	 * @return 모두 해당 등록자가 등록했으면 true
+	 */
+	boolean isAllBndeRegister(String frstRegisterId);
+
+	/**
 	 * 메뉴일괄등록 프로세스
 	 * @param  vo MenuManageVO
 	 * @param  inputStream InputStream

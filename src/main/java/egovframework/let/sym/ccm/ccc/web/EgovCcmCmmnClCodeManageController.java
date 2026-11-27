@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.LoginVO;
 import egovframework.let.sym.ccm.ccc.service.CmmnClCode;
 import egovframework.let.sym.ccm.ccc.service.CmmnClCodeVO;
@@ -61,6 +62,12 @@ public class EgovCcmCmmnClCodeManageController {
 	@RequestMapping(value = "/sym/ccm/ccc/EgovCcmCmmnClCodeRemove.do", method = RequestMethod.POST)
 	public String deleteCmmnClCode(@ModelAttribute("loginVO") LoginVO loginVO, CmmnClCode cmmnClCode, ModelMap model)
 			throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		CmmnClCode registered = cmmnClCodeManageService.selectCmmnClCodeDetail(cmmnClCode);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		cmmnClCodeManageService.deleteCmmnClCode(cmmnClCode);
 		return "forward:/sym/ccm/ccc/EgovCcmCmmnClCodeList.do";
 	}
@@ -96,7 +103,7 @@ public class EgovCcmCmmnClCodeManageController {
 			return "/cmm/sym/ccm/EgovCcmCmmnClCodeRegist";
 		}
 
-		cmmnClCode.setFrstRegisterId(loginVO.getUniqId());
+		cmmnClCode.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 		cmmnClCodeManageService.insertCmmnClCode(cmmnClCode);
 		return "forward:/sym/ccm/ccc/EgovCcmCmmnClCodeList.do";
 	}
@@ -115,6 +122,8 @@ public class EgovCcmCmmnClCodeManageController {
 			ModelMap model) throws Exception {
 		CmmnClCode vo = cmmnClCodeManageService.selectCmmnClCodeDetail(cmmnClCode);
 		model.addAttribute("result", vo);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId()));
 
 		return "cmm/sym/ccm/EgovCcmCmmnClCodeDetail";
 	}
@@ -166,6 +175,12 @@ public class EgovCcmCmmnClCodeManageController {
 	@GetMapping(value = "/sym/ccm/ccc/EgovCcmCmmnClCodeModify.do")
 	public String updateCmmnClCodeView(@ModelAttribute("cmmnClCode") CmmnClCode cmmnClCode, ModelMap model)
 			throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		CmmnClCode registered = cmmnClCodeManageService.selectCmmnClCodeDetail(cmmnClCode);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		CmmnClCode vo = cmmnClCodeManageService.selectCmmnClCodeDetail(cmmnClCode);
 		
@@ -188,6 +203,12 @@ public class EgovCcmCmmnClCodeManageController {
 			@Valid @ModelAttribute("cmmnClCode") CmmnClCode cmmnClCode, BindingResult bindingResult, ModelMap model,
 			HttpServletRequest request)
 			throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		CmmnClCode registered = cmmnClCodeManageService.selectCmmnClCodeDetail(cmmnClCode);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		// clCode는 수정 불가이므로 항상 원본 값으로 보장
 		if (cmmnClCode.getClCode() != null && !cmmnClCode.getClCode().isEmpty()) {
@@ -207,7 +228,7 @@ public class EgovCcmCmmnClCodeManageController {
 		}
 
 
-		cmmnClCode.setLastUpdusrId(loginVO.getUniqId());
+		cmmnClCode.setLastUpdusrId(EgovAuthorHelper.getLoginUniqId());
 		cmmnClCodeManageService.updateCmmnClCode(cmmnClCode);
 		
 		return "forward:/sym/ccm/ccc/EgovCcmCmmnClCodeList.do";

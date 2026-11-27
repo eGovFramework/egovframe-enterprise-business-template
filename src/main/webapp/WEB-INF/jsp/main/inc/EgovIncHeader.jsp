@@ -12,6 +12,7 @@
 --%>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import ="egovframework.com.cmm.LoginVO" %>
+<%@ page import ="egovframework.com.cmm.util.EgovAuthorHelper" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
@@ -148,8 +149,11 @@ function fn_egov_modal_remove() {
                 </ul>
             </div>
 
+            <%-- 관리자(ROLE_ADMIN)에게만 내부서비스관리/내부시스템관리 메뉴를 노출한다. --%>
+            <c:set var="headerIsAdmin" value="<%= EgovAuthorHelper.isAdmin() %>"/>
+            <c:if test="${headerIsAdmin}">
             <div class="admin">
-                <h2>내무서비스관리</h2>
+                <h2>내부서비스관리</h2>
                 <h3>내부업무게시판관리</h3>
                 <ul>
                     <li><a href="<c:url value='/cop/bbs/SelectBBSMasterInfs.do'/>">게시판생성관리</a></li>
@@ -197,6 +201,7 @@ function fn_egov_modal_remove() {
                     <li><a href="<c:url value='/sym/ccm/zip/EgovCcmZipList.do'/>">우편번호관리</a></li>
                 </ul>
             </div>
+            </c:if>
         </div>
     </div>
 </div>

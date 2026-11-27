@@ -6,21 +6,21 @@
 
     <select id="selectUserList_S" parameterType="egovframework.let.uss.umt.service.UserDefaultVO" resultType="egovMap">
 SELECT 
-    uniqId, userTy, userId , userNm, emailAdres, areaNo, middleTelno, endTelno, moblphonNo, groupId, sttus, sbscrbDe
+    "uniqId", "userTy", "userId" , "userNm", "emailAdres", "areaNo", "middleTelno", "endTelno", "moblphonNo", "groupId", sttus, "sbscrbDe"
 FROM(
     SELECT
-        ESNTL_ID               uniqId,
-        'USR03'               userTy,
-        EMPLYR_ID             userId,
-        USER_NM             userNm,
-        EMAIL_ADRES           emailAdres,
-        AREA_NO               areaNo,
-        HOUSE_MIDDLE_TELNO      middleTelno,
-        HOUSE_END_TELNO         endTelno,
-        MBTLNUM           moblphonNo,
-        GROUP_ID              groupId,
+        ESNTL_ID               "uniqId",
+        'USR03'               "userTy",
+        EMPLYR_ID             "userId",
+        USER_NM             "userNm",
+        EMAIL_ADRES           "emailAdres",
+        AREA_NO               "areaNo",
+        HOUSE_MIDDLE_TELNO      "middleTelno",
+        HOUSE_END_TELNO         "endTelno",
+        MBTLNUM           "moblphonNo",
+        GROUP_ID              "groupId",
         EMPLYR_STTUS_CODE     sttus,
-        TO_CHAR(SBSCRB_DE, 'YYYY MM DD') as sbscrbDe
+        TO_CHAR(SBSCRB_DE, 'YYYY MM DD') as "sbscrbDe"
     FROM    LETTNEMPLYRINFO
     ) A
         WHERE 1=1
@@ -28,12 +28,12 @@ FROM(
             AND sttus LIKE  #{sbscrbSttus}
         </if>
         <if test='searchCondition == "0"'>
-            AND userId LIKE #{searchKeyword}
+            AND "userId" LIKE #{searchKeyword}
         </if>
         <if test='searchCondition == "1"'>
-            AND userNm LIKE CONCAT('%', #{searchKeyword}, '%')
+            AND "userNm" LIKE CONCAT('%', #{searchKeyword}, '%')
         </if>
-        ORDER BY sbscrbDe DESC
+        ORDER BY "sbscrbDe" DESC
         LIMIT #{recordCountPerPage} OFFSET #{firstIndex}
     </select>
     
@@ -41,18 +41,18 @@ FROM(
             SELECT COUNT(1) totcnt
             FROM(
             SELECT
-                ESNTL_ID               uniqId,
-                'USR03'               userTy,
-                EMPLYR_ID             userId,
-                USER_NM             userNm,
-                EMAIL_ADRES           emailAdres,
-                AREA_NO               areaNo,
-                HOUSE_MIDDLE_TELNO      middleTelno,
-                HOUSE_END_TELNO         endTelno,
-                MBTLNUM           moblphonNo,
-                GROUP_ID              groupId,
+                ESNTL_ID               "uniqId",
+                'USR03'               "userTy",
+                EMPLYR_ID             "userId",
+                USER_NM             "userNm",
+                EMAIL_ADRES           "emailAdres",
+                AREA_NO               "areaNo",
+                HOUSE_MIDDLE_TELNO      "middleTelno",
+                HOUSE_END_TELNO         "endTelno",
+                MBTLNUM           "moblphonNo",
+                GROUP_ID              "groupId",
                 EMPLYR_STTUS_CODE     sttus,
-                TO_CHAR(SBSCRB_DE, 'YYYY MM DD') as sbscrbDe
+                TO_CHAR(SBSCRB_DE, 'YYYY MM DD') as "sbscrbDe"
             FROM    LETTNEMPLYRINFO
             ) A
         WHERE 1=1
@@ -60,17 +60,17 @@ FROM(
                 AND sttus LIKE  #{sbscrbSttus}
             </if>
             <if test='searchCondition == "0"'>
-                AND userId LIKE #{searchKeyword}
+                AND "userId" LIKE #{searchKeyword}
             </if>
             <if test='searchCondition == "1"'>
-                AND userNm LIKE CONCAT('%', #{searchKeyword}, '%')
+                AND "userNm" LIKE CONCAT('%', #{searchKeyword}, '%')
             </if>
     </select>
     
     <insert id="insertUser_S">
         
             INSERT INTO LETTNEMPLYRINFO 
-                (   ESNTL_ID             ,
+                ( FRST_REGISTER_ID,   ESNTL_ID             ,
                     EMPLYR_ID           ,
                     USER_NM           ,
                     PASSWORD            ,
@@ -97,7 +97,7 @@ FROM(
                     EMPLYR_STTUS_CODE   ,
                     SBSCRB_DE           ,
                     CRTFC_DN_VALUE              )
-            VALUES (
+            VALUES ( #{frstRegisterId},
                     #{uniqId}            ,
                     #{emplyrId}          ,
                     #{emplyrNm}          ,
@@ -137,35 +137,35 @@ FROM(
     
     <select id="selectUser_S" resultType="egovframework.let.uss.umt.service.UserManageVO">
         
-            SELECT
-                ESNTL_ID           uniqId            ,
-                'USR03'           userTy,
-            EMPLYR_ID         emplyrId          ,
-            USER_NM         emplyrNm          ,
+            SELECT FRST_REGISTER_ID AS frstRegisterId,
+                ESNTL_ID           "uniqId"            ,
+                'USR03'           "userTy",
+            EMPLYR_ID         "emplyrId"          ,
+            USER_NM         "emplyrNm"          ,
             PASSWORD          password          ,
-            PASSWORD_HINT     passwordHint      ,
-            PASSWORD_CNSR     passwordCnsr      ,
-            EMPL_NO           emplNo            ,
+            PASSWORD_HINT     "passwordHint"      ,
+            PASSWORD_CNSR     "passwordCnsr"      ,
+            EMPL_NO           "emplNo"            ,
             IHIDNUM           ihidnum           ,
-            SEXDSTN_CODE      sexdstnCode       ,
+            SEXDSTN_CODE      "sexdstnCode"       ,
             BRTHDY              brth              ,
-            AREA_NO           areaNo            ,
-            HOUSE_MIDDLE_TELNO  homemiddleTelno   ,
-            HOUSE_END_TELNO     homeendTelno      ,
+            AREA_NO           "areaNo"            ,
+            HOUSE_MIDDLE_TELNO  "homemiddleTelno"   ,
+            HOUSE_END_TELNO     "homeendTelno"      ,
             FXNUM             fxnum             ,
             HOUSE_ADRES         homeadres         ,
-            DETAIL_ADRES      detailAdres       ,
+            DETAIL_ADRES      "detailAdres"       ,
             ZIP               zip               ,
-            OFFM_TELNO        offmTelno         ,
-            MBTLNUM       moblphonNo        ,
-            EMAIL_ADRES       emailAdres        ,
-            OFCPS_NM          ofcpsNm           ,
-            GROUP_ID          groupId           ,
-            ORGNZT_ID         orgnztId          ,
-            PSTINST_CODE        insttCode         ,
-            EMPLYR_STTUS_CODE emplyrSttusCode   , 
-            TO_CHAR(SBSCRB_DE, 'YYYY MM DD') as sbscrbDe,
-            CRTFC_DN_VALUE            subDn
+            OFFM_TELNO        "offmTelno"         ,
+            MBTLNUM       "moblphonNo"        ,
+            EMAIL_ADRES       "emailAdres"        ,
+            OFCPS_NM          "ofcpsNm"           ,
+            GROUP_ID          "groupId"           ,
+            ORGNZT_ID         "orgnztId"          ,
+            PSTINST_CODE        "insttCode"         ,
+            EMPLYR_STTUS_CODE "emplyrSttusCode"   , 
+            TO_CHAR(SBSCRB_DE, 'YYYY MM DD') as "sbscrbDe",
+            CRTFC_DN_VALUE            "subDn"
         FROM LETTNEMPLYRINFO
             WHERE ESNTL_ID=#{uniqId}
         
@@ -253,21 +253,21 @@ FROM(
     
     <select id="checkIdDplct_S" resultType="int">
         
-            SELECT COUNT(1) usedCnt
+            SELECT COUNT(1) "usedCnt"
                 FROM(
                 SELECT
-                    EMPLYR_ID             userId
+                    EMPLYR_ID             "userId"
                 FROM    LETTNEMPLYRINFO
                 UNION ALL
                 SELECT
-                    ENTRPRS_MBER_ID        userId
+                    ENTRPRS_MBER_ID        "userId"
                 FROM    LETTNENTRPRSMBER
                 UNION ALL
                 SELECT
-                    MBER_ID               userId
+                    MBER_ID               "userId"
                 FROM    LETTNGNRLMBER
                 ) A
-            WHERE userId = #{checkId}
+            WHERE "userId" = #{checkId}
         
     </select>
     

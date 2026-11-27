@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.service.CmmnDetailCode;
 import egovframework.let.sym.ccm.cca.service.CmmnCode;
@@ -77,6 +78,12 @@ public class EgovCcmCmmnDetailCodeManageController {
 	@RequestMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeRemove.do", method = RequestMethod.POST)
 	public String deleteCmmnDetailCode(@ModelAttribute("loginVO") LoginVO loginVO, CmmnDetailCode cmmnDetailCode,
 			ModelMap model) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		CmmnDetailCode registered = cmmnDetailCodeManageService.selectCmmnDetailCodeDetail(cmmnDetailCode);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		cmmnDetailCodeManageService.deleteCmmnDetailCode(cmmnDetailCode);
 		return "forward:/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do";
 	}
@@ -211,14 +218,12 @@ public class EgovCcmCmmnDetailCodeManageController {
 
 		// 인증 서비스 확인
 		Boolean isAuthenticated = EgovUserDetailsHelper.isAuthenticated();
-
-		// 26.03.04 KISA 보안취약점 조치 : 불필요한 try-catch 제거
 		if (!isAuthenticated) {
 			model.addAttribute("message", "로그인이 필요합니다.");
 			return "uat/uia/EgovLoginUsr";
 		}
 
-		cmmnDetailCode.setFrstRegisterId(loginVO.getUniqId());
+		cmmnDetailCode.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 		cmmnDetailCodeManageService.insertCmmnDetailCode(cmmnDetailCode);
 		return "forward:/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do";
 	}
@@ -237,6 +242,8 @@ public class EgovCcmCmmnDetailCodeManageController {
 			ModelMap model) throws Exception {
 		CmmnDetailCode vo = cmmnDetailCodeManageService.selectCmmnDetailCodeDetail(cmmnDetailCode);
 		model.addAttribute("result", vo);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId()));
 
 		return "cmm/sym/ccm/EgovCcmCmmnDetailCodeDetail";
 	}
@@ -288,6 +295,12 @@ public class EgovCcmCmmnDetailCodeManageController {
 	@GetMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeModify.do")
 	public String updateCmmnDetailCodeView(@ModelAttribute("loginVO") LoginVO loginVO,
 			@ModelAttribute("cmmnDetailCode") CmmnDetailCode cmmnDetailCode, ModelMap model) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		CmmnDetailCode registered = cmmnDetailCodeManageService.selectCmmnDetailCodeDetail(cmmnDetailCode);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 		CmmnDetailCode vo = cmmnDetailCodeManageService.selectCmmnDetailCodeDetail(cmmnDetailCode);
 		model.addAttribute("cmmnDetailCode", vo);
 		return "/cmm/sym/ccm/EgovCcmCmmnDetailCodeModify";
@@ -307,6 +320,12 @@ public class EgovCcmCmmnDetailCodeManageController {
 	public String updateCmmnDetailCode(@ModelAttribute("loginVO") LoginVO loginVO,
 			@Valid @ModelAttribute("cmmnDetailCode") CmmnDetailCode cmmnDetailCode, BindingResult bindingResult,
 			ModelMap model) throws Exception {
+		// 등록자 본인만 수정/삭제할 수 있다.
+		CmmnDetailCode registered = cmmnDetailCodeManageService.selectCmmnDetailCodeDetail(cmmnDetailCode);
+		if (registered == null || !EgovAuthorHelper.isRegister(registered.getFrstRegisterId())) {
+			return "cmm/error/accessDenied";
+		}
+
 
 		if (bindingResult.hasErrors()) {
 			// DB에서 원본 데이터 조회하여 form에 없는 필드들 복원
@@ -317,7 +336,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 			return "/cmm/sym/ccm/EgovCcmCmmnDetailCodeModify";
 		}
 
-		cmmnDetailCode.setLastUpdusrId(loginVO.getUniqId());
+		cmmnDetailCode.setLastUpdusrId(EgovAuthorHelper.getLoginUniqId());
 		cmmnDetailCodeManageService.updateCmmnDetailCode(cmmnDetailCode);
 		return "forward:/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do";
 	}

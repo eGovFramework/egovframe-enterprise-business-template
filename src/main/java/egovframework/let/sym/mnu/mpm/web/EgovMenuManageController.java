@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.ComDefaultVO;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.let.sym.mnu.mpm.service.EgovMenuManageService;
@@ -92,6 +93,8 @@ public class EgovMenuManageController {
 
 		MenuManageVO resultVO = menuManageService.selectMenuManage(searchVO);
 		model.addAttribute("menuManageVO", resultVO);
+		// 등록자 본인에게만 수정/삭제 버튼을 노출한다.
+		model.addAttribute("isRegister", resultVO != null && EgovAuthorHelper.isRegister(resultVO.getFrstRegisterId()));
 
 		return "sym/mnu/mpm/EgovMenuDetailSelectUpdt";
 	}
@@ -155,13 +158,17 @@ public class EgovMenuManageController {
 		}
 		String sLocationUrl = null;
 		String resultMsg = "";
-
-		// 26.03.23 KISA 보안취약점 조치 : null check 추가 및 empty 체크 순서 정정
 		String[] delMenuNo = checkedMenuNoForDel != null ? checkedMenuNoForDel.split(",") : new String[0];
 		if (delMenuNo.length == 0) {
 			resultMsg = egovMessageSource.getMessage("fail.common.delete");
 			sLocationUrl = "forward:/sym/mnu/mpm/EgovMenuManageSelect.do";
 		} else {
+			// 등록자 본인이 등록한 메뉴만 삭제할 수 있다. (하나라도 아니면 전체 거부)
+			for (String menuNo : delMenuNo) {
+				if (!isMenuRegister(menuNo)) {
+					return "cmm/error/accessDenied";
+				}
+			}
 			menuManageVO.setMenuNo(Integer.parseInt(delMenuNo[0]));
 			if (menuManageService.selectUpperMenuNoByPk(menuManageVO) != 0) {
 				resultMsg = egovMessageSource.getMessage("fail.common.delete.upperMenuExist");
@@ -227,6 +234,8 @@ public class EgovMenuManageController {
 				resultMsg = egovMessageSource.getMessage("fail.common.insert");
 				sLocationUrl = "sym/mnu/mpm/EgovMenuRegist";
 			} else {
+				// 등록자는 요청 파라미터가 아닌 로그인 사용자로 지정한다.
+				menuManageVO.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId());
 				menuManageService.insertMenuManage(menuManageVO);
 				resultMsg = egovMessageSource.getMessage("success.common.insert");
 				sLocationUrl = "forward:/sym/mnu/mpm/EgovMenuManageSelect.do";
@@ -258,6 +267,12 @@ public class EgovMenuManageController {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 			return "uat/uia/EgovLoginUsr";
 		}
+
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isMenuRegister(String.valueOf(menuManageVO.getMenuNo()))) {
+			return "cmm/error/accessDenied";
+		}
+		model.addAttribute("isRegister", true);
 
 		if (bindingResult.hasErrors()) {
 			model.addAttribute("menuManageVO", menuManageVO);
@@ -297,6 +312,10 @@ public class EgovMenuManageController {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 			return "uat/uia/EgovLoginUsr";
 		}
+		// 등록자 본인만 수정/삭제할 수 있다.
+		if (!isMenuRegister(String.valueOf(menuManageVO.getMenuNo()))) {
+			return "cmm/error/accessDenied";
+		}
 		if (menuManageService.selectUpperMenuNoByPk(menuManageVO) != 0) {
 			resultMsg = egovMessageSource.getMessage("fail.common.delete.upperMenuExist");
 			model.addAttribute("resultMsg", resultMsg);
@@ -331,6 +350,10 @@ public class EgovMenuManageController {
 			model.addAttribute("message", egovMessageSource.getMessage("fail.common.login"));
 			return "uat/uia/EgovLoginUsr";
 		}
+		// 전체 메뉴/프로그램이 모두 본인 등록인 경우에만 일괄삭제할 수 있다.
+		if (!menuManageService.isAllBndeRegister(EgovAuthorHelper.getLoginUniqId())) {
+			return "cmm/error/accessDenied";
+		}
 		menuManageService.menuBndeAllDelete();
 		resultMsg = egovMessageSource.getMessage("success.common.delete");
 		model.addAttribute("resultMsg", resultMsg);
@@ -362,6 +385,10 @@ public class EgovMenuManageController {
 		}
 		String sCmd = commandMap.get("cmd") == null ? "" : (String) commandMap.get("cmd");
 		if (sCmd.equals("bndeInsert")) {
+			// 일괄등록은 기존 메뉴/프로그램을 모두 삭제하므로, 모두 본인 등록인 경우에만 허용한다.
+			if (!menuManageService.isAllBndeRegister(EgovAuthorHelper.getLoginUniqId())) {
+				return "cmm/error/accessDenied";
+			}
 			final MultipartHttpServletRequest multiRequest = (MultipartHttpServletRequest) request;
 			final Map<String, MultipartFile> files = multiRequest.getFileMap();
 			Iterator<Entry<String, MultipartFile>> itr = files.entrySet().iterator();
@@ -372,7 +399,6 @@ public class EgovMenuManageController {
 				try {
 					file = entry.getValue();
 					fis = file.getInputStream();
-					// 26.03.04 KISA 보안취약점 조치 : null check 추가
 					if (file.getOriginalFilename() != null && !"".equals(file.getOriginalFilename())) {
 						// 2011.10.07 업로드 파일에 대한 확장자를 체크
 						if (file.getOriginalFilename().toLowerCase().endsWith(".xls")
@@ -386,7 +412,6 @@ public class EgovMenuManageController {
 								model.addAttribute("resultVO", menuManageVO);
 							}
 						} else {
-							// log.info("xls, xlsx 파일 타입만 등록이 가능합니다.");
 							resultMsg = egovMessageSource.getMessage("fail.common.msg");
 							model.addAttribute("resultMsg", resultMsg);
 							return "egovframework/com/sym/mnu/mpm/EgovMenuBndeRegist";
@@ -416,4 +441,16 @@ public class EgovMenuManageController {
 		return sLocationUrl;
 	}
 
+	/**
+	 * 로그인 사용자가 해당 메뉴의 등록자 본인인지 확인한다.
+	 *
+	 * @param menuNo 메뉴번호
+	 * @return 등록자 본인이면 true
+	 */
+	private boolean isMenuRegister(String menuNo) throws Exception {
+		ComDefaultVO searchVO = new ComDefaultVO();
+		searchVO.setSearchKeyword(menuNo);
+		MenuManageVO vo = menuManageService.selectMenuManage(searchVO);
+		return vo != null && EgovAuthorHelper.isRegister(vo.getFrstRegisterId());
+	}
 }

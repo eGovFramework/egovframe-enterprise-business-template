@@ -29,32 +29,6 @@ public class EgovLoginLogAspect {
 	private EgovLoginLogService loginLogService;
 
 	/**
-	 * 로그인 로그정보를 생성한다.
-	 * EgovLoginController.actionMain Method
-	 *
-	 * @param
-	 * @return void
-	 * @throws Exception
-	 */
-	public void logLogin(LoginVO loginVO) throws Throwable {
-		
-		String uniqId = "";
-		String ip = "";
-        
-        uniqId = loginVO.getUniqId();
-    	/* 실제 클라이언트 ip를 얻고자 할 경우 EgovClntInfo.getClntIP() 사용 가능 */
-    	ip = "127.0.0.1";
-
-    	LoginLog loginLog = new LoginLog();
-    	loginLog.setLoginId(uniqId);
-        loginLog.setLoginIp(ip);
-        loginLog.setLoginMthd("I"); // 로그인:I, 로그아웃:O
-        loginLog.setErrOccrrAt("N");
-        loginLog.setErrorCode("");
-        loginLogService.logInsertLoginLog(loginLog);
-	}
-
-	/**
 	 * 로그아웃 로그정보를 생성한다.
 	 * EgovLoginController.actionLogout Method
 	 *

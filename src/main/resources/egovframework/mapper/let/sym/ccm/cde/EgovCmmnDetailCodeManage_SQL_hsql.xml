@@ -48,12 +48,13 @@
 
 	<select id="selectCmmnDetailCodeDetail" parameterType="egovframework.com.cmm.service.CmmnDetailCode" resultType="egovframework.com.cmm.service.CmmnDetailCode">
 		
-            SELECT  A.CODE_ID    codeId
-                 ,  B.CODE_ID_NM codeIdNm
+            SELECT  A.CODE_ID    "codeId"
+                 ,  B.CODE_ID_NM "codeIdNm"
                  ,  A.CODE       code
-                 ,  A.CODE_NM    codeNm
-                 ,  A.CODE_DC    codeDc
-                 ,  A.USE_AT     useAt
+                 ,  A.CODE_NM    "codeNm"
+                 ,  A.CODE_DC    "codeDc"
+                 ,  A.USE_AT     "useAt"
+                 ,  A.FRST_REGISTER_ID "frstRegisterId"
               FROM  LETTCCMMNDETAILCODE A
                  ,  LETTCCMMNCODE       B
              WHERE  B.USE_AT  = 'Y'
