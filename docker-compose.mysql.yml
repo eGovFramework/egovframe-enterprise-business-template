@@ -1,0 +1,49 @@
+# MySQL 8.4 연동 (선택) : 기본 docker-compose.yml 위에 덮어써서 사용합니다.
+# 사전 준비 : cp .env.example .env 후 MYSQL_ROOT_PASSWORD 등 설정
+# (명령어) docker compose -f docker-compose.yml -f docker-compose.mysql.yml up -d --build
+# 최초 기동 시(볼륨이 비어 있을 때) DATABASE/mysql 의 DDL·DML 을 자동 적재합니다.
+
+services:
+  egovframe-enterprise-business-template:
+    # globals.properties 의 DB 접속정보를 환경변수로 덮어씀 (Globals.DbType → GLOBALS_DBTYPE)
+    environment:
+      GLOBALS_DBTYPE: mysql
+      GLOBALS_URL: jdbc:log4jdbc:mysql://egovframe-enterprise-business-template-mysql:3306/${MYSQL_DATABASE:-ebt}
+      GLOBALS_USERNAME: ${MYSQL_USER:-ebt}
+      GLOBALS_PASSWORD: ${MYSQL_PASSWORD:-ebt01}
+      GLOBALS_HSQL_AUTOINIT: "false"
+    depends_on:
+      egovframe-enterprise-business-template-mysql:
+        condition: service_healthy
+
+  egovframe-enterprise-business-template-mysql:
+    image: mysql:${MYSQL_VERSION:-8.4}
+    container_name: egovframe-enterprise-business-template-mysql
+    # 로컬 PC 에서만 접속 가능하도록 루프백에 바인딩
+    ports:
+      - "127.0.0.1:3306:3306"
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --init-connect='SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci'
+      --default-time-zone=Asia/Seoul
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD 를 .env 에 설정하세요}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ebt}
+      MYSQL_USER: ${MYSQL_USER:-ebt}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ebt01}
+      TZ: Asia/Seoul
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./DATABASE/mysql/all_ebt_ddl_mysql.sql:/docker-entrypoint-initdb.d/01_ddl.sql:ro
+      - ./DATABASE/mysql/all_ebt_data_mysql.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysql --protocol=TCP -h 127.0.0.1 -u root --password=$$MYSQL_ROOT_PASSWORD -e 'SELECT 1' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  mysql-data: {}

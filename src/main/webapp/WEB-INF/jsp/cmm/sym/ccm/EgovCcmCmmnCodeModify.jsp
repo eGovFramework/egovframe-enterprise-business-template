@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovCcmCmmnCodeModify.jsp
-  Description : EgovCcmCmmnCodeModify 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.04.01   이중호              최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이중호
-    since    : 2009.04.01
---%>
+<%-- EgovCcmCmmnCodeModify.jsp : EgovCcmCmmnCodeModify 화면 (2009.04.01 이중호) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -18,24 +6,24 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="validator" uri="http://www.springmodules.org/tags/commons-validator" %>
+
 <c:url var="ImgUrl" value="/images"/>
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부시스템관리 > 공통코드관리</title>
-<script type="text/javascript" src="<c:url value="/validator.do"/>"></script>
-<validator:javascript formName="cmmnCode" staticJavascript="false" xhtml="true" cdata="false"/>
+<script type="text/javascript" src="<c:url value="/js/EgovValidation.js"/>"></script>
 <script type="text/javaScript" language="javascript">
 <!--
 /* ********************************************************
@@ -92,11 +80,10 @@ function fn_egov_list_CmmnCode(){
                                 </div>
                                 <!--// Location -->
 
-								<form:form modelAttribute="cmmnCode" name="cmmnCode" method="post" >
-								
-								<input name="cmd" type="hidden" value="Modify">
-								<form:hidden path="clCode"/>
-								<form:hidden path="codeId"/>
+				<form:form modelAttribute="cmmnCode" name="cmmnCode" method="post" action="<c:url value='/sym/ccm/cca/EgovCcmCmmnCodeModify.do'/>">
+
+				<form:hidden path="clCode"/>
+				<form:hidden path="codeId"/>
 
                                 <h1 class="tit_1">내부시스템관리</h1>
 
@@ -114,7 +101,7 @@ function fn_egov_list_CmmnCode(){
                                                 <span class="req">필수</span>
                                             </td>
                                             <td>
-                                            	${cmmnCode.clCodeNm}
+                                            	<c:out value="${cmmnCode.clCodeNm}"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -123,7 +110,7 @@ function fn_egov_list_CmmnCode(){
                                                 <span class="req">필수</span>
                                             </td>
                                             <td>
-                                            	${cmmnCode.codeId}
+                                            	<c:out value="${cmmnCode.codeId}"/>
                                             </td>
                                         </tr>
                                         <tr>
@@ -153,11 +140,12 @@ function fn_egov_list_CmmnCode(){
                                             </td>
                                             <td>
                                                 <label class="f_select" for="useAt">
-                                                    <select id="useAt" name="useAt">
-                                                        <option value="Y" label="Yes">Yes</option>
-                                                        <option value="N" label="No">No</option>
-                                                    </select>
+                                                    <form:select path="useAt" id="useAt">
+                                                        <form:option value="Y" label="Yes"/>
+                                                        <form:option value="N" label="No"/>
+                                                    </form:select>
                                                 </label>
+                                                <form:errors path="useAt" />
                                             </td>
                                         </tr>
                                     </table>

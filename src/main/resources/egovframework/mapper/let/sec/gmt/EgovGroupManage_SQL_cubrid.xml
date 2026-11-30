@@ -9,11 +9,12 @@
         <result property="groupNm" column="GROUP_NM"/>
         <result property="groupDc" column="GROUP_DC"/>
         <result property="groupCreatDe" column="GROUP_CREAT_DE"/>
+        <result property="frstRegisterId" column="frstRegisterId"/>
     </resultMap>
 
     <select id="selectGroup" parameterType="egovframework.let.sec.gmt.service.GroupManageVO" resultMap="group">
         
-            SELECT GROUP_ID, GROUP_NM, GROUP_DC, GROUP_CREAT_DE
+            SELECT FRST_REGISTER_ID AS frstRegisterId, GROUP_ID, GROUP_NM, GROUP_DC, GROUP_CREAT_DE
               FROM LETTNAUTHORGROUPINFO 
              WHERE GROUP_ID=#{groupId}
         
@@ -45,11 +46,11 @@
     <insert id="insertGroup">
         
             INSERT INTO LETTNAUTHORGROUPINFO 
-                  ( GROUP_ID
+                  ( FRST_REGISTER_ID, GROUP_ID
                   , GROUP_NM
                   , GROUP_DC
                   , GROUP_CREAT_DE )
-           VALUES ( #{groupId}
+           VALUES ( #{frstRegisterId}, #{groupId}
                   , #{groupNm}
                   , #{groupDc}
                   , SYSDATETIME)

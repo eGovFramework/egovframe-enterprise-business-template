@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>egov</groupId>
-	<artifactId>template-enterprise</artifactId>
+	<groupId>egovframework</groupId>
+	<artifactId>egovframe-enterprise-business-template</artifactId>
+	<version>4.3.0</version>
 	<packaging>war</packaging>
-	<version>1.0.0</version>
-	<name>template-enterprise</name>
+	<name>egovframe-enterprise-business-template</name>
 	<url>http://www.egovframe.go.kr</url>
 
 	<licenses>
@@ -16,23 +17,15 @@
 		</license>
 	</licenses>
 
-	<properties>
-		<spring.maven.artifact.version>5.3.37</spring.maven.artifact.version>
-		<org.egovframe.rte.version>4.3.0</org.egovframe.rte.version>
-	</properties>
+	<!-- 표준프레임워크 Web Parent (JDK 1.8, Servlet 3.1, Spring 5.3, Spring Security 5.8) -->
+	<parent>
+		<groupId>org.egovframe.web</groupId>
+		<artifactId>org.egovframe.web.config.parent</artifactId>
+		<version>4.3.2</version>
+	</parent>
 
 	<repositories>
-        <repository>
-            <id>mvn2s</id>
-            <url>https://repo1.maven.org/maven2/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-        <repository>
+		<repository>
 			<id>egovframe</id>
 			<url>https://maven.egovframe.go.kr/maven/</url>
 			<releases>
@@ -42,271 +35,334 @@
 				<enabled>false</enabled>
 			</snapshots>
 		</repository>
-    </repositories>
+	</repositories>
+
+	<properties>
+		<java.version>1.8</java.version>
+		<!-- Parent 4.3.2 의 1.5 는 CVE-2025-48976(멀티파트 헤더 크기 미제한 DoS) 영향 : 수정 버전 1.6.0 으로 재정의 -->
+		<commons-fileupload.version>1.6.0</commons-fileupload.version>
+	</properties>
 
 	<dependencies>
+		<!-- 표준프레임워크 실행환경 -->
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
 			<artifactId>org.egovframe.rte.ptl.mvc</artifactId>
-			<version>${org.egovframe.rte.version}</version>
+			<exclusions>
+				<!-- JCL 은 commons-logging 1.3(→ Log4j2 API 직접 연결)이 제공. 같은 클래스를 가진 브리지는 제외 -->
+				<exclusion>
+					<groupId>org.slf4j</groupId>
+					<artifactId>jcl-over-slf4j</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
+		<!-- 검증 애너테이션(EgovNullCheck 등)만 사용 : WebFlux·Reactor 는 사용하지 않으므로 제외 -->
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
-			<artifactId>org.egovframe.rte.fdl.excel</artifactId>
-			<version>${org.egovframe.rte.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.egovframe.rte</groupId>
-			<artifactId>org.egovframe.rte.fdl.idgnr</artifactId>
-			<version>${org.egovframe.rte.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.egovframe.rte</groupId>
-			<artifactId>org.egovframe.rte.fdl.property</artifactId>
-			<version>${org.egovframe.rte.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.egovframe.rte</groupId>
-			<artifactId>org.egovframe.rte.fdl.security</artifactId>
-			<version>${org.egovframe.rte.version}</version>
+			<artifactId>org.egovframe.rte.ptl.reactive</artifactId>
 			<exclusions>
 				<exclusion>
-					<artifactId>spring-jdbc</artifactId>
 					<groupId>org.springframework</groupId>
+					<artifactId>spring-webflux</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>org.slf4j</groupId>
+					<artifactId>jcl-over-slf4j</artifactId>
+				</exclusion>
+				<!-- Java EE 전체 API(Servlet·JSON-B 등 포함) : WAS 가 제공하며 WAR 에 포함하면 안 됨 -->
+				<exclusion>
+					<groupId>javax</groupId>
+					<artifactId>javaee-api</artifactId>
 				</exclusion>
 			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.egovframe.rte</groupId>
+			<artifactId>org.egovframe.rte.fdl.idgnr</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.egovframe.rte</groupId>
+			<artifactId>org.egovframe.rte.fdl.property</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.egovframe.rte</groupId>
+			<artifactId>org.egovframe.rte.psl.dataaccess</artifactId>
+			<exclusions>
+				<!-- Java EE 전체 API(JPA 용) : MyBatis 만 사용하며 WAS 가 제공하므로 WAR 에 포함하지 않음 -->
+				<exclusion>
+					<groupId>javax</groupId>
+					<artifactId>javaee-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.egovframe.rte</groupId>
+			<artifactId>org.egovframe.rte.fdl.excel</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.egovframe.rte</groupId>
 			<artifactId>org.egovframe.rte.fdl.crypto</artifactId>
-			<version>${org.egovframe.rte.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.egovframe.rte</groupId>
+			<artifactId>org.egovframe.rte.fdl.security</artifactId>
 		</dependency>
 
+		<!-- Bean Validation (javax.validation 2.0 + Hibernate Validator 6.2) -->
+		<dependency>
+			<groupId>javax.validation</groupId>
+			<artifactId>validation-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.hibernate.validator</groupId>
+			<artifactId>hibernate-validator</artifactId>
+			<exclusions>
+				<!-- javax.validation:validation-api(BOM) 와 같은 패키지의 중복 아티팩트 -->
+				<exclusion>
+					<groupId>jakarta.validation</groupId>
+					<artifactId>jakarta.validation-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- Servlet / JSP / JSTL (Servlet·JSP API 는 WAS 제공) -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>javax.servlet-api</artifactId>
-			<version>4.0.1</version>
 			<scope>provided</scope>
 		</dependency>
-
-		<dependency>
-            <groupId>javax.servlet.jsp.jstl</groupId>
-            <artifactId>jstl-api</artifactId>
-            <version>1.2</version>
-        </dependency>
-
-		<dependency>
-		    <groupId>org.apache.commons</groupId>
-		    <artifactId>commons-dbcp2</artifactId>
-			<version>2.12.0</version>
-		</dependency>
-
-        <dependency>
-            <groupId>commons-codec</groupId>
-            <artifactId>commons-codec</artifactId>
-			<version>1.17.0</version>
-        </dependency>
-
-		<dependency>
-			<groupId>org.apache.taglibs</groupId>
-    		<artifactId>taglibs-standard-impl</artifactId>
-    		<version>1.2.5</version>
-		</dependency>
-
-		<dependency>
-			<groupId>cglib</groupId>
-			<artifactId>cglib</artifactId>
-			<version>3.3.0</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.antlr</groupId>
-			<artifactId>antlr</artifactId>
-			<version>3.5</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-compress</artifactId>
-			<version>1.26.2</version>
-		</dependency>
-
-		<dependency>
-			<groupId>oro</groupId>
-			<artifactId>oro</artifactId>
-			<version>2.0.8</version>
-		</dependency>
-
-        <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.33</version>
-        </dependency>
-
-		<!-- oracle 10g driver -->
-		<!--
-		<dependency>
-			<groupId>oracle</groupId>
-		    <artifactId>ojdbc6</artifactId>
-		    <version>11.2.0.3</version>
-		</dependency>
-		-->
-
-		<!-- altibase driver -->
-		<!--
-		<dependency>
-		    <groupId>com.altibase</groupId>
-		    <artifactId>altibase-jdbc</artifactId>
-		    <version>7.1.0.9.2</version>
-		</dependency>
-		-->
-
-		<!-- tibero driver -->
-		<!--
-		<dependency>
-		    <groupId>jdbc.tibero</groupId>
-		    <artifactId>tibero</artifactId>
-		    <version>6</version>
-		</dependency>
-		-->
-
-		<!-- cubrid driver -->
-		<!--
-		<dependency>
-		    <groupId>cubrid</groupId>
-		    <artifactId>cubrid-jdbc</artifactId>
-		    <version>10.2.15.8978</version>
-		</dependency>
-		-->
-
-        <dependency>
-            <groupId>com.googlecode.log4jdbc</groupId>
-            <artifactId>log4jdbc</artifactId>
-            <version>1.2</version>
-            <exclusions>
-                <exclusion>
-                    <artifactId>slf4j-api</artifactId>
-                    <groupId>org.slf4j</groupId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-		<dependency>
-			<groupId>commons-fileupload</groupId>
-			<artifactId>commons-fileupload</artifactId>
-			<version>1.5</version>
-		</dependency>
-
 		<dependency>
 			<groupId>javax.servlet.jsp</groupId>
 			<artifactId>javax.servlet.jsp-api</artifactId>
-            <version>2.3.3</version>
 			<scope>provided</scope>
 		</dependency>
+		<dependency>
+			<groupId>javax.servlet.jsp.jstl</groupId>
+			<artifactId>jstl-api</artifactId>
+			<exclusions>
+				<!-- 구버전 Servlet 2.5 / JSP 2.1 API : WAS 제공(javax.servlet-api 4.0.1, provided) -->
+				<exclusion>
+					<groupId>javax.servlet</groupId>
+					<artifactId>servlet-api</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>javax.servlet.jsp</groupId>
+					<artifactId>jsp-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.taglibs</groupId>
+			<artifactId>taglibs-standard-impl</artifactId>
+			<scope>runtime</scope>
+		</dependency>
 
+		<!-- 파일 업로드 : CommonsMultipartResolver(EgovMultipartResolver) -->
+		<dependency>
+			<groupId>commons-fileupload</groupId>
+			<artifactId>commons-fileupload</artifactId>
+		</dependency>
+
+		<!-- Logging : SLF4J API + Log4j2 구현(코드는 SLF4J 만 참조하므로 구현체는 runtime) -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-core</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-slf4j2-impl</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- SQL 로그 : Globals.DriverClassName = net.sf.log4jdbc.DriverSpy -->
+		<dependency>
+			<groupId>com.googlecode.log4jdbc</groupId>
+			<artifactId>log4jdbc</artifactId>
+			<scope>runtime</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>org.slf4j</groupId>
+					<artifactId>slf4j-api</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- 일반 유틸리티 -->
+		<dependency>
+			<groupId>commons-codec</groupId>
+			<artifactId>commons-codec</artifactId>
+		</dependency>
+		<!-- 음력 변환(EgovDateUtil, ChineseCalendar) -->
 		<dependency>
 			<groupId>com.ibm.icu</groupId>
 			<artifactId>icu4j</artifactId>
-			<version>75.1</version>
 		</dependency>
 
-		<!-- quartz -->
+		<!-- 스케줄링(시스템 로그 요약) -->
 		<dependency>
 			<groupId>org.quartz-scheduler</groupId>
-			<artifactId>quartz-weblogic</artifactId>
-			<version>2.1.7</version>
+			<artifactId>quartz</artifactId>
+		</dependency>
+
+		<!-- DataSource / JDBC 드라이버 (XML 설정에서만 참조하므로 runtime) -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-dbcp2</artifactId>
+			<scope>runtime</scope>
+			<exclusions>
+				<!-- JTA(managed DataSource) 미사용 -->
+				<exclusion>
+					<groupId>jakarta.transaction</groupId>
+					<artifactId>jakarta.transaction-api</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
-			<groupId>org.quartz-scheduler</groupId>
-			<artifactId>quartz-jboss</artifactId>
-			<version>2.1.7</version>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+			<exclusions>
+				<!-- X DevAPI 전용 의존성 : JDBC 접속에는 불필요 -->
+				<exclusion>
+					<groupId>com.google.protobuf</groupId>
+					<artifactId>protobuf-java</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.seleniumhq.selenium/selenium-java -->
+		<!-- 인메모리 DB : Globals.DbType = hsql (2.7.x 기본 JAR 은 Java 11 용이므로 jdk8 classifier, BOM 관리) -->
 		<dependency>
-			<groupId>org.seleniumhq.selenium</groupId>
-			<artifactId>selenium-java</artifactId>
-			<version>4.13.0</version>
-			<scope>test</scope>
+			<groupId>org.hsqldb</groupId>
+			<artifactId>hsqldb</artifactId>
+			<classifier>jdk8</classifier>
+			<scope>runtime</scope>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api -->
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
-			<version>5.11.0</version>
-			<scope>test</scope>
-		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.projectlombok/lombok -->
+
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-			<version>1.18.34</version>
 			<scope>provided</scope>
 		</dependency>
-		<!-- https://mvnrepository.com/artifact/org.springframework/spring-test -->
+
+		<!-- Test -->
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<version>${junit-jupiter.version}</version>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-test</artifactId>
-			<version>${spring.maven.artifact.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- EgovLoginControllerSeleniumIT 는 ChromeDriver 만 사용 -->
+		<dependency>
+			<groupId>org.seleniumhq.selenium</groupId>
+			<artifactId>selenium-chrome-driver</artifactId>
+			<version>${selenium.version}</version>
+			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<groupId>com.sun.activation</groupId>
+					<artifactId>jakarta.activation</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- EL 구현체 : 테스트용(운영은 WAS 제공) -->
+		<dependency>
+			<groupId>org.glassfish</groupId>
+			<artifactId>javax.el</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
 
-    <build>
-        <defaultGoal>install</defaultGoal>
-        <directory>${basedir}/target</directory>
-		<finalName>ebt_webapp</finalName>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.13.0</version>
-					<configuration>
-						<source>1.8</source>
-						<target>1.8</target>
-						<encoding>UTF-8</encoding>
-						<maxmem>1024m</maxmem>
-					</configuration>
-				</plugin>
-				<plugin>
-                	<groupId>org.apache.maven.plugins</groupId>
-                	<artifactId>maven-war-plugin</artifactId>
-			<version>3.4.0</version>
-                	<configuration>
-                		<failOnMissingWebXml>false</failOnMissingWebXml>
-                	</configuration>
-                </plugin>
-                <!-- PMD manven plugin -->
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-pmd-plugin</artifactId>
-		    <version>3.23.0</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-        <plugins>
-            <!-- maven-surefire-plugin -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-		<version>3.3.0</version>
-                <configuration>
+	<build>
+		<defaultGoal>install</defaultGoal>
+		<finalName>${project.artifactId}-${project.version}</finalName>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- 내장 HSQL DB 초기화 스크립트 : DATABASE/hsql 을 classpath:/db/hsql 로 패키징 -->
+			<resource>
+				<directory>DATABASE/hsql</directory>
+				<targetPath>db/hsql</targetPath>
+				<includes>
+					<include>all_*_hsql.sql</include>
+				</includes>
+			</resource>
+		</resources>
+		<plugins>
+			<!-- source/target(${java.version}=1.8) 은 Parent pluginManagement 에서 설정 -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-war-plugin</artifactId>
+				<configuration>
+					<failOnMissingWebXml>false</failOnMissingWebXml>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-pmd-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
 					<includes>
-                        <include>**/*Test.java</include>
-                    </includes>
-                    <parallel>methods</parallel>
-        			<threadCount>2</threadCount>
-                    <systemPropertyVariables>
-            			<propertyName>propertyValue</propertyName>
-        			</systemPropertyVariables> 
-                </configuration>
-            </plugin>
-            <!-- JavaDoc -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-javadoc-plugin</artifactId>
-		<version>3.7.0</version>
-            </plugin>
-        </plugins>
-    </build>
+						<include>**/*Test.java</include>
+					</includes>
+					<excludes>
+						<!-- DB 연결이 필요한 테스트 -->
+						<exclude>**/*InsertBBSMast*InfTest.java</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+			<!-- Selenium 등 실행 환경이 필요한 통합 테스트 (*IT.java).
+				surefire(**/*Test.java)에서는 실행되지 않고 verify 단계에서만 실행되며,
+				환경이 없으면 실패가 아니라 건너뛴다. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<!-- 부모 POM 이 관리하지 않으므로 surefire 와 같은 버전으로 고정 -->
+				<version>${maven-surefire-plugin.version}</version>
+				<configuration>
+					<includes>
+						<include>**/*IT.java</include>
+					</includes>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
 </project>

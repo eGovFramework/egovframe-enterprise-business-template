@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovCcmCmmnDetailCodeDetail.jsp
-  Description : EgovCcmCmmnDetailCodeDetail 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.04.01   이중호      최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
-     2023.06.09   우시재 		NSR 보안조치 (상세코드 크로스사이트 스크립트 방지)
- 
-    author   : 공통서비스 개발팀 이중호
-    since    : 2009.04.01
---%>
+<%-- EgovCcmCmmnDetailCodeDetail.jsp : EgovCcmCmmnDetailCodeDetail 화면 (2009.04.01 이중호) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -24,12 +11,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부시스템관리 > 상세코드관리</title>
 <script type="text/javaScript" language="javascript">
@@ -49,23 +36,14 @@ function fnList(){
  * 수정화면으로  바로가기
  ******************************************************** */
 function fnModify(){
-    var varForm              = document.all["Form"];
-    varForm.action           = "<c:url value='/sym/ccm/cde/EgovCcmCmmnDetailCodeModify.do'/>";
-    varForm.codeId.value     = "${result.codeId}";
-    varForm.code.value       = "${result.code}";
-    varForm.cmd.value        = "Modify";
-    varForm.submit();
+    location.href = "<c:url value='/sym/ccm/cde/EgovCcmCmmnDetailCodeModify.do'/>?codeId=${result.codeId}&code=${result.code}";
 }
 /* ********************************************************
  * 삭제 처리 함수
  ******************************************************** */
 function fnDelete(){
     if (confirm("<spring:message code='common.delete.msg'/>")) {
-        var varForm              = document.all["Form"];
-        varForm.action           = "<c:url value='/sym/ccm/cde/EgovCcmCmmnDetailCodeRemove.do'/>";
-        varForm.codeId.value     = "${result.codeId}";
-        varForm.code.value       = "${result.code}";
-        varForm.submit();
+        document.Form.submit();
     }
 }
 //-->
@@ -104,10 +82,11 @@ function fnDelete(){
                                 </div>
                                 <!--// Location -->
 
-								<form name="Form" method="post" action="<c:url value='/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do'/>">
-								
-								<input type="hidden" name="codeId">
-								<input type="hidden" name="code">
+				<form name="Form" method="post" action="<c:url value='/sym/ccm/cde/EgovCcmCmmnDetailCodeRemove.do'/>">
+				<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+
+				<input type="hidden" name="codeId" value="<c:out value='${result.codeId}'/>">
+				<input type="hidden" name="code" value="<c:out value='${result.code}'/>">
 
                                 <h1 class="tit_1">내부시스템관리</h1>
 
@@ -148,25 +127,21 @@ function fnDelete(){
                                         </tr>
                                         <tr>
                                             <td class="lb">
-                                                <label for="codeDc">코드설명</label>
+                                                <span class="min">코드설명</span>
                                                 <span class="req">필수</span>
                                             </td>
                                             <td>
-                                                <textarea class="f_txtar w_full h_80" cols="30" rows="10" id="codeDc"><c:out value="${result.codeDc}"/></textarea>
+                                            	<c:out value="${result.codeDc}"/>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td class="lb">
-                                            	<label for="useAt">사용여부</label>
+                                            	<span class="min">사용여부</span>
                                                 <span class="req">필수</span>
                                             </td>
                                             <td>
-                                                <label class="f_select" for="useAt">
-                                                    <select id="useAt" name="useAt">
-                                                        <option value="Y" <c:if test="${result.useAt == 'Y'}">selected="selected"</c:if> >Yes</option>
-                                                        <option value="N" <c:if test="${result.useAt == 'N'}">selected="selected"</c:if> >No</option>
-                                                    </select>
-                                                </label>
+                                            	<c:if test="${result.useAt == 'Y'}">Yes</c:if>
+                                            	<c:if test="${result.useAt == 'N'}">No</c:if>
                                             </td>
                                         </tr>
                                     </table>
@@ -175,21 +150,22 @@ function fnDelete(){
                                 <!-- 목록/저장버튼  -->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                    	<c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                     	<c:if test="${result.useAt == 'Y'}">
                                         	<a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fnDelete(); return false;"><spring:message code='button.delete' /></a><!-- 삭제 -->
                                         </c:if>
+                                    	</c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fnModify(); return false;"><spring:message code='button.update' /></a><!-- 수정 -->
+                                        </c:if>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fnList(); return false;"><spring:message code='button.list' /></a><!-- 목록 -->
                                     </div>
                                 </div>
                                 <!-- // 목록/저장버튼 끝  -->
-                                
-                                <!-- 검색조건 유지 -->
-                                <input name="cmd" type="hidden" value="<c:out value='save'/>"/>
-                                
+
                                 </form>
                                 
                             </div>

@@ -3,23 +3,20 @@ package egovframework.let.sym.ccm.zip.service;
 import java.io.Serializable;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.egovframe.rte.ptl.reactive.validation.EgovNullCheck;
+
+import javax.validation.constraints.Size;
 
 /**
  * 우편번호 모델 클래스
- * @author 공통서비스 개발팀 이중호
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  이중호          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.04.01 이중호 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이중호
+ * @since 2009.04.01
  */
 public class Zip implements Serializable {
 
@@ -31,6 +28,8 @@ public class Zip implements Serializable {
 	/*
 	 * 우편번호
 	 */
+	@EgovNullCheck
+	@Size(max=6)
     private String zip            = "";
     
     /*
@@ -41,26 +40,34 @@ public class Zip implements Serializable {
     /*
      * 시도명
      */
+	@EgovNullCheck
+	@Size(max=20)
 	private String ctprvnNm       = "";
 	
 	/*
 	 * 시군구명
 	 */
+	@EgovNullCheck
+	@Size(max=20)
     private String signguNm       = "";
     
     /*
      * 읍면동명
      */
+	@EgovNullCheck
+	@Size(max=30)
     private String emdNm          = "";
     
     /*
      * 리건물명
      */
+	@Size(max=60)
     private String liBuldNm      = "";
     
     /*
      * 번지동호
      */
+	@Size(max=20)
     private String lnbrDongHo     = "";
 
     /*

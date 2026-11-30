@@ -1,23 +1,13 @@
-<%--
-  Class Name : EgovIncHeader.jsp
-  Description : 화면상단 Header (include)
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 실행환경개발팀 JJY
-    since    : 2011.08.31 
---%>
-<%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
+<%-- EgovIncHeader.jsp : 화면상단 Header(include) (2011.08.31 JJY) --%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import ="egovframework.com.cmm.LoginVO" %>
+<%@ page import ="egovframework.com.cmm.util.EgovAuthorHelper" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 
-	<script src="<c:url value='/'/>js/jquery.js"></script>
-	<script src="<c:url value='/'/>js/jqueryui.js"></script>
-	<link rel="stylesheet" href="<c:url value='/'/>css/jqueryui.css">
+	<script src="<c:url value='/js/jquery.js'/>"></script>
+	<script src="<c:url value='/js/jqueryui.js'/>"></script>
+	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 
 <script type="text/javaScript" language="javascript">
 
@@ -48,57 +38,64 @@ function fn_egov_modal_remove() {
 <div class="header">
     <div class="inner">
         <div class="left_col">
-            <h1 class="logo"><a href="<c:url value='/'/>cmm/main/mainPage.do"><img src="<c:url value='/'/>images/logo.png" alt="표준프레임워크 포털 eGovFrame 샘플 포탈"></a></h1>
-            <a class="go" href="#LINK" onclick="fn_egov_modal_create(); return false;"><img src="<c:url value='/'/>images/ico_question.png" alt="메뉴구성 설명"></a>
+            <h1 class="logo"><a href="<c:url value='/cmm/main/mainPage.do'/>"><img src="<c:url value='/images/logo.png'/>" alt="표준프레임워크 포털 eGovFrame 샘플 포털"></a></h1>
+            <a class="go" href="#LINK" onclick="fn_egov_modal_create(); return false;"><img src="<c:url value='/images/ico_question.png'/>" alt="메뉴구성 설명"></a>
         </div>
 
-		<%
-			LoginVO loginVO = (LoginVO)session.getAttribute("LoginVO");
-			if(loginVO == null){
-		%>
+<%
+    LoginVO headerLoginVO = (LoginVO) session.getAttribute("loginVO");
+    if (headerLoginVO == null) {
+%>
 			<div class="top_menu">
 	            <span class="t"><span>로그인정보 없음</span> &nbsp</span>
 	            <span class="d">로그인후 사용하십시오</span>
 	            <a href="<c:url value='/uat/uia/egovLoginUsr.do'/>" class="btn btn_blue_15 w_90">로그인</a>
 	        </div>
-		<% } else { %>
-			<c:set var="loginName" value="<%= loginVO.getName()%>"/>
-	        <div class="top_menu">
+<% } else { %>
+		<c:set var="loginName" value="<%= headerLoginVO.getName() %>"/>
+			<div class="top_menu">
 	            <span class="t"><span onclick="alert('개인정보 확인 등의 링크 제공'); return false;" style="cursor: pointer;"><c:out value="${loginName}" /> 님</span>의 최종접속정보는 </span>
 	            <span class="d">2021-06-30 12:45 입니다.</span>
-	            <a href="<c:url value='/uat/uia/actionLogout.do'/>" class="btn btn_blue_15 w_90">로그아웃</a>
+	            <a href="#" onclick="document.logoutForm.submit(); return false;" class="btn btn_blue_15 w_90">로그아웃</a>
+	            <%-- 로그아웃 : Spring Security LogoutFilter(/egov_security_logout, csrf 사용 시 POST) → logoutSuccessUrl --%>
+	            <form name="logoutForm" method="post" action="<c:url value='/egov_security_logout'/>" style="display:none;">
+	            	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
+	            </form>
 	        </div>
-        <% } %>
+<% } %>
+
+
 
         <!-- gnb -->
-        <div class="gnb">
-            <ul>
-                <c:forEach var="result" items="${list_headmenu}" varStatus="status">
-                	<li><a href="" onclick="goMenuPage('<c:out value="${result.menuNo}" />');" class='<c:if test="${result.menuOrdr >= 5}">manager</c:if>'><c:out value="${result.menuNm}"/></a></li>
-                </c:forEach>
+		<div class="gnb">
+			<ul>
+		    	<c:forEach var="result" items="${list_headmenu}" varStatus="status">
+		    	<li><a href="" onclick="goMenuPage('<c:out value="${result.menuNo}" />');" class='<c:if test="${result.menuOrdr >= 5}">manager</c:if>'><c:out value="${result.menuNm}"/></a></li>
+		        </c:forEach>
                 <c:if test="${fn:length(list_headmenu) == 0 }">
                 	<li>등록된 메뉴가 없습니다.</li>
                 </c:if>
-            </ul>
-        </div>
+		    </ul>
+		</div>
         <!-- gnb -->
 
-		<!-- util menu -->
-		<%
-			if(loginVO == null){
-		%>
-			<div class="util_menu">
-	            <ul>
+        <!-- util menu -->
+		<c:choose>
+		<c:when test="${empty headerLoginVO}">
+        <div class="util_menu">
+            <ul>
 	                <li></li>
 	            </ul>
 	        </div>
-		<% } else { %>
+		</c:when>
+		<c:otherwise>
 			<div class="util_menu">
 	            <ul>
 	                <li><a href="" class="allmenu" title="전체메뉴">전체메뉴</a></li>
-	            </ul>
-	        </div>
-        <% } %>
+            </ul>
+        </div>
+        </c:otherwise>
+        </c:choose>
         <!--// util menu -->
         
     </div>
@@ -112,8 +109,8 @@ function fn_egov_modal_remove() {
             <div>
                 <h2>알림정보</h2>
                 <ul>
-                    <li><a href="/ebt_webapp/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항</a></li>
-                    <li><a href="/ebt_webapp/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_CCCCCCCCCCCC">업무게시판</a></li>
+                    <li><a href="<c:url value='/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA'/>">공지사항</a></li>
+                    <li><a href="<c:url value='/cop/bbs/selectBoardList.do?bbsId=BBSMSTR_CCCCCCCCCCCC'/>">업무게시판</a></li>
                 </ul>
             </div>
 
@@ -142,21 +139,24 @@ function fn_egov_modal_remove() {
                 </ul>
             </div>
 
+            <%-- 관리자(ROLE_ADMIN)에게만 내부서비스관리/내부시스템관리 메뉴를 노출한다. --%>
+            <c:set var="headerIsAdmin" value="<%= EgovAuthorHelper.isAdmin() %>"/>
+            <c:if test="${headerIsAdmin}">
             <div class="admin">
-                <h2>내무서비스관리</h2>
+                <h2>내부서비스관리</h2>
                 <h3>내부업무게시판관리</h3>
                 <ul>
-                    <li><a href="/ebt_webapp/cop/bbs/SelectBBSMasterInfs.do">게시판생성관리</a></li>
-                    <li><a href="/ebt_webapp/cop/com/selectBBSUseInfs.do">게시판사용관리</a></li>
-                    <li><a href="/ebt_webapp/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA">공지사항관리</a></li>
-                    <li><a href="/ebt_webapp/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_CCCCCCCCCCCC">업무게시판관리</a></li>
+                    <li><a href="<c:url value='/cop/bbs/SelectBBSMasterInfs.do'/>">게시판생성관리</a></li>
+                    <li><a href="<c:url value='/cop/com/selectBBSUseInfs.do'/>">게시판사용관리</a></li>
+                    <li><a href="<c:url value='/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_AAAAAAAAAAAA'/>">공지사항관리</a></li>
+                    <li><a href="<c:url value='/cop/bbs/admin/selectBoardList.do?bbsId=BBSMSTR_CCCCCCCCCCCC'/>">업무게시판관리</a></li>
                 </ul>
                 
                 <h3>사용현황관리</h3>
                 <ul>
-                    <li><a href="/ebt_webapp/sym/log/clg/SelectLoginLogList.do">접속로그관리</a></li>
-                    <li><a href="/ebt_webapp/sts/cst/selectConectStats.do">접속통계관리</a></li>
-                    <li><a href="/ebt_webapp/uat/uap/selectLoginPolicyList.do">로그인정책관리</a></li>
+                    <li><a href="<c:url value='/sym/log/clg/SelectLoginLogList.do'/>">접속로그관리</a></li>
+                    <li><a href="<c:url value='/sts/cst/selectConectStats.do'/>">접속통계관리</a></li>
+                    <li><a href="<c:url value='/uat/uap/selectLoginPolicyList.do'/>">로그인정책관리</a></li>
                 </ul>
             </div>
 
@@ -164,33 +164,34 @@ function fn_egov_modal_remove() {
                 <h2>내부시스템관리</h2>
                 <h3>사용자관리</h3>
                 <ul>
-                    <li><a href="/ebt_webapp/uss/umt/user/EgovUserManage.do">사용자등록관리</a></li>
-                    <li><a href="/ebt_webapp/uss/ion/uas/selectUserAbsnceListView.do">사용자부재관리</a></li>
+                    <li><a href="<c:url value='/uss/umt/user/EgovUserManage.do'/>">사용자등록관리</a></li>
+                    <li><a href="<c:url value='/uss/ion/uas/selectUserAbsnceListView.do'/>">사용자부재관리</a></li>
                 </ul>
 
                 <h3>사용자권한관리</h3>
                 <ul>
-                    <li><a href="/ebt_webapp/sec/ram/EgovAuthorList.do">권한관리</a></li>
-                    <li><a href="/ebt_webapp/sec/gmt/EgovGroupList.do">사용자그룹관리</a></li>
-                    <li><a href="/ebt_webapp/sec/rgm/EgovAuthorGroupListView.do">사용자별권한관리</a></li>
-                    <li><a href="/ebt_webapp/sec/rmt/EgovRoleList.do">롤관리</a></li>
+                    <li><a href="<c:url value='/sec/ram/EgovAuthorList.do'/>">권한관리</a></li>
+                    <li><a href="<c:url value='/sec/gmt/EgovGroupList.do'/>">사용자그룹관리</a></li>
+                    <li><a href="<c:url value='/sec/rgm/EgovAuthorGroupListView.do'/>">사용자별권한관리</a></li>
+                    <li><a href="<c:url value='/sec/rmt/EgovRoleList.do'/>">롤관리</a></li>
                 </ul>
 
                 <h3>메뉴관리</h3>
                 <ul>
-                    <li><a href="/ebt_webapp/sym/prm/EgovProgramListManageSelect.do">프로그램목록관리</a></li>
-                    <li><a href="/ebt_webapp/sym/mnu/mcm/EgovMenuCreatManageSelect.do">메뉴생성관리</a></li>
-                    <li><a href="/ebt_webapp/sym/mnu/mpm/EgovMenuManageSelect.do">메뉴목록관리</a></li>
+                    <li><a href="<c:url value='/sym/prm/EgovProgramListManageSelect.do'/>">프로그램목록관리</a></li>
+                    <li><a href="<c:url value='/sym/mnu/mcm/EgovMenuCreatManageSelect.do'/>">메뉴생성관리</a></li>
+                    <li><a href="<c:url value='/sym/mnu/mpm/EgovMenuManageSelect.do'/>">메뉴목록관리</a></li>
                 </ul>
 
                 <h3>코드관리</h3>
                 <ul>
-                    <li><a href="/ebt_webapp/sym/ccm/ccc/EgovCcmCmmnClCodeList.do">분류코드관리</a></li>
-                    <li><a href="/ebt_webapp/sym/ccm/cca/EgovCcmCmmnCodeList.do">공통코드관리</a></li>
-                    <li><a href="/ebt_webapp/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do">상세코드관리</a></li>
-                    <li><a href="/ebt_webapp/sym/ccm/zip/EgovCcmZipList.do">우편번호관리</a></li>
+                    <li><a href="<c:url value='/sym/ccm/ccc/EgovCcmCmmnClCodeList.do'/>">분류코드관리</a></li>
+                    <li><a href="<c:url value='/sym/ccm/cca/EgovCcmCmmnCodeList.do'/>">공통코드관리</a></li>
+                    <li><a href="<c:url value='/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do'/>">상세코드관리</a></li>
+                    <li><a href="<c:url value='/sym/ccm/zip/EgovCcmZipList.do'/>">우편번호관리</a></li>
                 </ul>
             </div>
+            </c:if>
         </div>
     </div>
 </div>
@@ -219,10 +220,6 @@ function getLastLink(baseMenuNo){
 function goMenuPage(baseMenuNo){
 	event.preventDefault();
 	document.getElementById("baseMenuNo").value=baseMenuNo;
-	//document.getElementById("link").value=getLastLink(baseMenuNo);
-    //document.menuListForm.chkURL.value=url;
-//     document.menuListForm.action = "<c:url value='/'/>"+getLastLink(baseMenuNo).substring(1);
-//     document.menuListForm.submit();
     var link = '<c:url value="/" />' + getLastLink(baseMenuNo).substring(1);
     if (link.indexOf('?') === -1) {
         link = link + '?';
@@ -234,9 +231,7 @@ function goMenuPage(baseMenuNo){
 }
 function actionLogout()
 {
-    document.selectOne.action = "<c:url value='/uat/uia/actionLogout.do'/>";
-    document.selectOne.submit();
-    //document.location.href = "<c:url value='/j_spring_security_logout'/>";
+    document.logoutForm.submit();
 }
 //-->
 </script>
@@ -244,6 +239,7 @@ function actionLogout()
 
 <!-- Menu list -->
 <form name="menuListForm" action="" method="post">
+<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 	<input type="hidden" id="testData" value="꽥" />
     <input type="hidden" id="baseMenuNo" name="baseMenuNo" value="<%=session.getAttribute("baseMenuNo")%>" />
     <input type="hidden" id="link" name="link" value="" />

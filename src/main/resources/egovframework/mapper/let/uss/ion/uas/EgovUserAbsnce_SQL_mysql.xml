@@ -10,6 +10,7 @@
         <result property="userAbsnceAt" column="USER_ABSNCE_AT"/>
         <result property="regYn" column="REG_YN"/>
         <result property="lastUpdusrId" column="LAST_UPDUSR_ID"/>
+        <result property="frstRegisterId" column="FRST_REGISTER_ID"/>
         <result property="lastUpdusrPnttm" column="LAST_UPDT_PNTTM"/>
     </resultMap>
 
@@ -79,6 +80,7 @@
                    (CASE WHEN B.USER_ABSNCE_AT IS NULL THEN 'N'
                          ELSE 'Y' 
                      END) AS REG_YN,                     
+                   B.FRST_REGISTER_ID,
                    LAST_UPDUSR_ID,
                    DATE_FORMAT(LAST_UPDT_PNTTM, '%Y-%m-%d') as LAST_UPDT_PNTTM
               FROM LETTNEMPLYRINFO A LEFT OUTER JOIN LETTNUSERABSNCE B

@@ -1,25 +1,22 @@
 package egovframework.let.uat.uap.service;
 
-import egovframework.com.cmm.ComDefaultVO;
-
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.egovframe.rte.ptl.reactive.validation.EgovIPCheck;
+import org.egovframe.rte.ptl.reactive.validation.EgovNullCheck;
+
+import egovframework.com.cmm.ComDefaultVO;
+import javax.validation.constraints.Size;
 /**
  * 로그인정책에 대한 model 클래스를 정의한다.
  * 로그인정책정보의 사용자ID, IP정보, 중복허용여부, 제한여부 항목을 관리한다.
- * @author 공통서비스개발팀 lee.m.j
- * @since 2009.08.03
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.08.03  lee.m.j        최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.08.03 lee.m.j 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 lee.m.j
+ * @since 2009.08.03
  */
 public class LoginPolicy extends ComDefaultVO {
 
@@ -30,10 +27,13 @@ public class LoginPolicy extends ComDefaultVO {
     /**
 	 * 사용자 ID
 	 */	
+	@EgovNullCheck
 	private String emplyrId;
     /**
 	 * 사용자 명
 	 */	
+	@EgovNullCheck
+	@Size(max=50)
 	private String emplyrNm;	
     /**
 	 * 사용자 구분
@@ -42,6 +42,9 @@ public class LoginPolicy extends ComDefaultVO {
     /**
 	 * IP정보
 	 */	
+	@EgovNullCheck
+	@EgovIPCheck
+	@Size(max=23)
     private String ipInfo;
     /**
 	 * 중복허용여부
@@ -63,6 +66,10 @@ public class LoginPolicy extends ComDefaultVO {
 	 * 등록여부
 	 */	
     private String regYn;
+	/**
+	 * 최초등록자 ID
+	 */
+	private String frstRegisterId;
     
 	/**
 	 * @return the emplyrId
@@ -178,4 +185,16 @@ public class LoginPolicy extends ComDefaultVO {
     public String toString() {
     	return ToStringBuilder.reflectionToString(this);
     }
+	/**
+	 * @return the frstRegisterId
+	 */
+	public String getFrstRegisterId() {
+		return frstRegisterId;
+	}
+	/**
+	 * @param frstRegisterId the frstRegisterId to set
+	 */
+	public void setFrstRegisterId(String frstRegisterId) {
+		this.frstRegisterId = frstRegisterId;
+	}
 }

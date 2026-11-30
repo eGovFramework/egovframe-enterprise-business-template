@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovMenuCreat.jsp
-  Description : 메뉴생성 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.10   이용       최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
-     2023.06.09   우시재 		NSR 보안조치 (권한코드 크로스사이트 스크립트 방지)
- 
-    author   : 공통서비스 개발팀 이용
-    since    : 2009.03.10
---%>
+<%-- EgovMenuCreat.jsp : 메뉴생성 화면 (2009.03.10 이용) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -24,18 +11,18 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>메뉴생성</title>
 
 <script type="text/javaScript">
 <!--
-var imgpath = "<c:url value='/'/>images/";
+var imgpath = "<c:url value='/images'/>";
 //-->
 </script>
 <script language="javascript1.2" type="text/javaScript" src="<c:url value='/js/EgovMenuCreat.js'/>"></script>
@@ -45,7 +32,7 @@ var imgpath = "<c:url value='/'/>images/";
  * 조회 함수
  ******************************************************** */
 function selectMenuCreatTmp() {
-    document.menuCreatManageForm.action = "<c:url value='/sym/mpm/EgovMenuCreatSelect.do'/>";
+    document.menuCreatManageForm.action = "<c:url value='/sym/mnu/mcm/EgovMenuCreatSelect.do'/>";
     document.menuCreatManageForm.submit();
 }
 
@@ -90,7 +77,7 @@ function fn_egov_cancel_popup() {
 	parent.fn_egov_modal_remove();
 }
 
-<c:if test="${!empty param.resultMsg}">alert("${param.resultMsg}");</c:if>
+<c:if test="${!empty param.resultMsg}">alert("<c:out value='${param.resultMsg}'/>");</c:if>
 -->
 </script>
 
@@ -100,6 +87,7 @@ function fn_egov_cancel_popup() {
 <noscript>자바스크립트를 지원하지 않는 브라우저에서는 일부 기능을 사용하실 수 없습니다.</noscript>
 
 	<form name="menuCreatManageForm" action ="/sym/mpm/EgovMenuCreatSiteMapSelect.do" method="post">
+	<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 	
 	<input name="checkedMenuNoForInsert" type="hidden" >
 	<input name="checkedAuthorForInsert"  type="hidden" >

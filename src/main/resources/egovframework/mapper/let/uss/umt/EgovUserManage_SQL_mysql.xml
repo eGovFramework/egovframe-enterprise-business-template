@@ -70,7 +70,7 @@ FROM(
     <insert id="insertUser_S">
         
             INSERT INTO LETTNEMPLYRINFO 
-                (   ESNTL_ID             ,
+                ( FRST_REGISTER_ID,   ESNTL_ID             ,
                     EMPLYR_ID           ,
                     USER_NM           ,
                     PASSWORD            ,
@@ -97,7 +97,7 @@ FROM(
                     EMPLYR_STTUS_CODE   ,
                     SBSCRB_DE           ,
                     CRTFC_DN_VALUE              )
-            VALUES (
+            VALUES ( #{frstRegisterId},
                     #{uniqId}            ,
                     #{emplyrId}          ,
                     #{emplyrNm}          ,
@@ -137,7 +137,7 @@ FROM(
     
     <select id="selectUser_S" resultType="egovframework.let.uss.umt.service.UserManageVO">
         
-            SELECT
+            SELECT FRST_REGISTER_ID AS frstRegisterId,
                 ESNTL_ID           uniqId            ,
                 'USR03'           userTy,
             EMPLYR_ID         emplyrId          ,

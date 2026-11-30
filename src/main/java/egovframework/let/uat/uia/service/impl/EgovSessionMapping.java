@@ -3,31 +3,24 @@ package egovframework.let.uat.uia.service.impl;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-import egovframework.com.cmm.LoginVO;
+import javax.sql.DataSource;
 
 import org.egovframe.rte.fdl.security.userdetails.EgovUserDetails;
 import org.egovframe.rte.fdl.security.userdetails.jdbc.EgovUsersByUsernameMapping;
 
-import javax.sql.DataSource;
+import egovframework.com.cmm.LoginVO;
 
 /**
  * mapRow 결과를 사용자 EgovUserDetails Object 에 정의한다.
  *
+ * <pre>
+ * 2009.03.10 ByungHun Woo    최초 생성
+ * 2009.03.20 이문준 UPDATE
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author ByungHun Woo
  * @since 2009.06.01
- * @version 1.0
- * @see
- *
- * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    -------------    ----------------------
- *   2009.03.10  ByungHun Woo    최초 생성
- *   2009.03.20  이문준          UPDATE
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- * </pre>
  */
 
 public class EgovSessionMapping extends EgovUsersByUsernameMapping  {
@@ -46,7 +39,6 @@ public class EgovSessionMapping extends EgovUsersByUsernameMapping  {
 	 * @param rs ResultSet 결과
 	 * @param rownum row num
 	 * @return Object EgovUserDetails
-	 * @exception SQLException
 	 */
 	@Override
 	protected EgovUserDetails mapRow(ResultSet rs, int rownum) throws SQLException {
@@ -69,7 +61,7 @@ public class EgovSessionMapping extends EgovUsersByUsernameMapping  {
         // 세션 항목 설정
         LoginVO loginVO = new LoginVO();
         loginVO.setId(strUserId);
-        loginVO.setPassword(strPassWord);
+        // 비밀번호(해시)는 인증(EgovUserDetails)에만 사용하고 세션 사용자 정보에는 담지 않는다.
         loginVO.setName(strUserNm);
         loginVO.setUserSe(strUserSe);
         loginVO.setEmail(strUserEmail);

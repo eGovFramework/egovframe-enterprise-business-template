@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovProgramListManage.jsp
-  Description : 프로그램목록 조회 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.10    이용             최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이용
-    since    : 2009.03.10
---%>
+<%-- EgovProgramListManage.jsp : 프로그램목록 조회 화면 (2009.03.10 이용) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -27,12 +15,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부시스템관리 > 프로그램목록관리</title>
 
@@ -128,8 +116,8 @@ function insertProgramListManage() {
 function selectUpdtProgramListDetail(progrmFileNm) {
 	event.preventDefault();
     document.progrmManageForm.tmp_progrmNm.value = progrmFileNm;
-    document.progrmManageForm.action = "<c:url value='/sym/prm/EgovProgramListDetailSelectUpdt.do'/>";
-    document.progrmManageForm.submit(); 
+    document.progrmManageForm.action = "<c:url value='/sym/prm/EgovProgramListDetailSelect.do'/>";
+    document.progrmManageForm.submit();
 }
 /* ********************************************************
  * focus 시작점 지정함수
@@ -139,7 +127,7 @@ function selectUpdtProgramListDetail(progrmFileNm) {
         objFocus.focus();
     }
 
-<c:if test="${!empty resultMsg}">alert("${resultMsg}");</c:if>
+<c:if test="${!empty resultMsg}">alert("<c:out value='${resultMsg}'/>");</c:if>
 -->
 </script>
 </head>
@@ -200,7 +188,7 @@ function selectUpdtProgramListDetail(progrmFileNm) {
                                     </div>
 
                                     <div class="right_col">
-                                        <a href="<c:url value='/sym/mpm/EgovProgramListRegist.do'/>" class="btn btn_blue_46 w_100" onclick="insertProgramListManage();"><spring:message code="button.create" /></a><!-- 등록 -->
+                                        <a href="<c:url value='/sym/prm/EgovProgramListRegist.do'/>" class="btn btn_blue_46 w_100" onclick="insertProgramListManage();"><spring:message code="button.create" /></a><!-- 등록 -->
                                         <a href="" class="btn btn_blue_46 w_100" onclick="fDeleteProgrmManageList();"><spring:message code="button.delete" /></a><!-- 삭제 -->
                                     </div>
                                 </div>
@@ -246,7 +234,7 @@ function selectUpdtProgramListDetail(progrmFileNm) {
                                                     </span>
                                                 </td>
                                                 <td>
-	                                                <a href="<c:url value='/sym/prm/EgovProgramListDetailSelectUpdt.do'/>?tmp_progrmNm=<c:out value="${result.progrmFileNm}"/>" class="lnk" onclick="selectUpdtProgramListDetail('<c:out value="${result.progrmFileNm}"/>');">
+	                                                <a href="<c:url value='/sym/prm/EgovProgramListDetailSelect.do'/>?tmp_progrmNm=<c:out value="${result.progrmFileNm}"/>" class="lnk" onclick="selectUpdtProgramListDetail('<c:out value="${result.progrmFileNm}"/>');">
 	                                                	<c:out value="${result.progrmFileNm}"/>
 	                                                </a>
                                                 </td>

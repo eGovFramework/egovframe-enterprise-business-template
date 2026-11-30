@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovAuthorGroupManage.jsp
-  Description : EgovAuthorGroupManage List 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.23    lee.m.j              최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 lee.m.j
-    since    : 2009.03.23
---%>
+<%-- EgovAuthorGroupManage.jsp : EgovAuthorGroupManage List 화면 (2009.03.23 lee.m.j) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -23,15 +11,15 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
-	<script src="<c:url value='/'/>js/jquery.js"></script>
-	<script src="<c:url value='/'/>js/jqueryui.js"></script>
-	<link rel="stylesheet" href="<c:url value='/'/>css/jqueryui.css">
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
+	<script src="<c:url value='/js/jquery.js'/>"></script>
+	<script src="<c:url value='/js/jqueryui.js'/>"></script>
+	<link rel="stylesheet" href="<c:url value='/css/jqueryui.css'/>">
 
 <title>내부업무 사이트 > 내부시스템관리 > 사용자별권한관리</title>
 
@@ -268,7 +256,7 @@ function press() {
     					                </select>
                                     </label>
                                     <span class="item f_search">
-                                        <input class="f_input w_350" name="searchKeyword" type="text" value="<c:out value='${authorGroupVO.searchKeyword}'/>" title="검색" onkeypress="press();"/>
+                                        <input class="f_input w_350" name="searchKeyword" type="text" value="<c:out value="${authorGroupVO.searchKeyword}"/>" title="검색" onkeypress="press();"/>
                                         <button class="btn" type="submit" onclick="fncSelectAuthorGroupList('1')"><spring:message code='button.inquire' /></button><!-- 조회 -->
                                     </span>
                                 </div>
@@ -330,7 +318,7 @@ function press() {
                                                 <td><c:out value="${authorGroup.userNm}"/></td>
                                                 <td>
                                                 	<c:out value="${authorGroup.mberTyNm}"/>
-                                                	<input type="hidden" name="mberTyCode" value="${authorGroup.mberTyCode}"/>
+                                                	<input type="hidden" name="mberTyCode" value="<c:out value="${authorGroup.mberTyCode}"/>"/>
                                                 </td>
                                                 <td>
                                                     <label class="f_select" for="">
@@ -370,7 +358,7 @@ function press() {
 								<input type="hidden" name="authorCodes"/>
 								<input type="hidden" name="regYns"/>
 								<input type="hidden" name="mberTyCodes"/>
-								<input type="hidden" name="pageIndex" value="<c:out value='${authorGroupVO.pageIndex}'/>"/>
+								<input type="hidden" name="pageIndex" value="<c:out value="${authorGroupVO.pageIndex}"/>"/>
 								
 								</form:form>
                                 

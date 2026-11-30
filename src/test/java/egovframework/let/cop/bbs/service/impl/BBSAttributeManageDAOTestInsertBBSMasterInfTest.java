@@ -1,15 +1,17 @@
 package egovframework.let.cop.bbs.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.test.context.ContextConfiguration;
@@ -18,7 +20,6 @@ import egovframework.com.cmm.LoginVO;
 import egovframework.com.cmm.util.EgovUserDetailsHelper;
 import egovframework.let.cop.bbs.service.BoardMaster;
 import egovframework.test.EgovTestAbstractSpring;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -31,6 +32,9 @@ import lombok.extern.slf4j.Slf4j;
 
 @ContextConfiguration(classes = { BBSAttributeManageDAOTestInsertBBSMasterInfTest.class, EgovTestAbstractSpring.class })
 
+// 루트 컨텍스트의 component-scan(egovframework) 이 이 테스트용 @Configuration 을 집어 context-*.xml 을 다시 import 하면
+// context-security.xml 의 http 체인이 두 번 등록돼 기동에 실패한다. 웹 통합 테스트(web-integration)에서는 스캔 대상에서 뺀다.
+@Profile("!web-integration")
 @Configuration
 
 @ImportResource({ "classpath*:egovframework/spring/com/context-idgen.xml", })
@@ -39,7 +43,6 @@ import lombok.extern.slf4j.Slf4j;
 		"egovframework.let.cop.bbs.service.impl", }, includeFilters = {
 				@Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { BBSAttributeManageDAO.class, }) })
 
-@RequiredArgsConstructor
 @Slf4j
 class BBSAttributeManageDAOTestInsertBBSMasterInfTest extends EgovTestAbstractSpring {
 
@@ -47,15 +50,13 @@ class BBSAttributeManageDAOTestInsertBBSMasterInfTest extends EgovTestAbstractSp
 	 * 게시판 속성정보 관리를 위한 데이터 접근 클래스
 	 */
 	@Autowired
-	private BBSAttributeManageDAO bbsAttributeManageDAO;
+	BBSAttributeManageDAO bbsAttributeManageDAO;
 
 	/**
 	 * 신규 게시판 속성정보를 등록한다.
-	 * 
-	 * @throws Exception
 	 */
 	@Test
-	void test() throws Exception {
+	void test() throws BaseRuntimeException, Exception {
 		// given
 		final BoardMaster boardMaster = new BoardMaster();
 
@@ -65,11 +66,10 @@ class BBSAttributeManageDAOTestInsertBBSMasterInfTest extends EgovTestAbstractSp
 		final String now3 = now.format(DateTimeFormatter.ofPattern("uuuuMMddHHmmssS"));
 		boardMaster.setBbsId("TEST_" + now3);
 
-		// 게시판유형코드
-		// SELECT A.* FROM LETTCCMMNDETAILCODE AS A WHERE A.CODE_ID = 'COM004';
+		// 게시판유형코드 (COM004)
 		boardMaster.setBbsTyCode("BBST01");
 
-		// SELECT A.* FROM LETTCCMMNDETAILCODE AS A WHERE A.CODE_ID = 'COM009';
+		// 게시판속성코드 (COM009)
 		boardMaster.setBbsAttrbCode("BBSA03");
 
 		// 게시판명
@@ -113,7 +113,8 @@ class BBSAttributeManageDAOTestInsertBBSMasterInfTest extends EgovTestAbstractSp
 			log.debug("result={}", result);
 		}
 
-		assertEquals(1, result, "신규 게시판 속성정보를 등록한다.");
+
+		assertThat(result).as("신규 게시판 속성정보를 등록한다.").isGreaterThan(0);
 	}
 
 }

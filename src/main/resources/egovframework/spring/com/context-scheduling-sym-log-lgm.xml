@@ -2,20 +2,20 @@
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-	<!-- 시스템 로그 요약  -->
+	<!-- 시스템 로그 요약 작업 -->
 	<bean id="sysLogging" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
 		<property name="targetObject" ref="egovSysLogScheduling" />
 		<property name="targetMethod" value="sysLogSummary" />
 		<property name="concurrent" value="false" />
 	</bean>
 
-	<!-- 시스템 로그 요약  트리거-->
+	<!-- 시스템 로그 요약 트리거 -->
 	<bean id="sysLogTrigger" class="org.springframework.scheduling.quartz.SimpleTriggerFactoryBean">
 		<property name="jobDetail" ref="sysLogging" />
-		<!-- 시작하고 1분후에 실행한다. (milisecond) 60000-->
+		<!-- 기동 1분 후 시작 (ms) -->
 		<property name="startDelay" value="30000" />
-		<!-- 매 24시간마다 실행한다.864000000 (milisecond) -->
-		<property name="repeatInterval" value="864000000" />
+		<!-- 24시간 주기 (ms) -->
+		<property name="repeatInterval" value="86400000" />
 	</bean>
 
 	<!-- 시스템 로그 요약 스케줄러 -->

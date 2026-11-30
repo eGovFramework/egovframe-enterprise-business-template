@@ -1,18 +1,13 @@
 /**
- * @Class Name  : EgovStringUtil.java
- * @Description : 문자열 데이터 처리 관련 유틸리티
- * @Modification Information
+ * 문자열 데이터 처리 관련 유틸리티
  *
- *     수정일         수정자                   수정내용
- *     -------          --------        ---------------------------
- *   2009.01.13     박정규          최초 생성
- *   2009.02.13     이삼섭          내용 추가
+ * <pre>
+ * 2009.01.13 박정규 최초 생성
+ * 2009.02.13 이삼섭 내용 추가
+ * </pre>
  *
  * @author 공통 서비스 개발팀 박정규
  * @since 2009. 01. 13
- * @version 1.0
- * @see
- *
  */
 
 package egovframework.let.utl.fcc.service;
@@ -54,7 +49,6 @@ public class EgovStringUtil {
     /**
      * <p>Padding을 할 수 있는 최대 수치</p>
      */
-    // private static final int PAD_LIMIT = 8192;
     /**
      * <p>An array of <code>String</code>s used for padding.</p>
      * <p>Used for efficient space padding. The length of each String expands as needed.</p>
@@ -253,6 +247,7 @@ public class EgovStringUtil {
             if (srcStr.indexOf(chA) >= 0) {
                 preStr = srcStr.substring(0, srcStr.indexOf(chA));
                 nextStr = srcStr.substring(srcStr.indexOf(chA) + 1, srcStr.length());
+                rtnStr.setLength(0); // 반복 시 버퍼 누적 방지 (반복문 내 초기화)
                 srcStr = rtnStr.append(preStr).append(object).append(nextStr).toString();
             }
         }
@@ -374,8 +369,7 @@ public class EgovStringUtil {
      *</pre>
      */
     public static String nullConvert(Object src) {
-	//if (src != null && src.getClass().getName().equals("java.math.BigDecimal")) {
-	if (src != null && src instanceof java.math.BigDecimal) {
+	if (src != null && src instanceof BigDecimal) {
 	    return ((BigDecimal)src).toString();
 	}
 
@@ -470,7 +464,6 @@ public class EgovStringUtil {
     /**
      * Html 코드가 들어간 문서를 표시할때 태그에 손상없이 보이기 위한 메서드
      *
-     * @param strString
      * @return HTML 태그를 치환한 문자열
      */
 	public static String checkHtmlView(String strString) {
@@ -500,9 +493,7 @@ public class EgovStringUtil {
 				case ' ':
 					strTxt.append("&nbsp;");
 					break;
-				//case '&' :
-				//strTxt.append("&amp;");
-				//break;
+				// '&' 는 치환하지 않음
 				default:
 					strTxt.append(chrBuff);
 			}
@@ -528,15 +519,15 @@ public class EgovStringUtil {
         int index0 = 0;
         while (index >= 0) {
             cnt++;
-            index = source.indexOf(separator, index + 1);
+            index = source.indexOf(separator, index + separator.length());
         }
         returnVal = new String[cnt];
         cnt = 0;
         index = source.indexOf(separator);
         while (index >= 0) {
             returnVal[cnt] = source.substring(index0, index);
-            index0 = index + 1;
-            index = source.indexOf(separator, index + 1);
+            index0 = index + separator.length();
+            index = source.indexOf(separator, index + separator.length());
             cnt++;
         }
         returnVal[cnt] = source.substring(index0);
@@ -705,8 +696,8 @@ public class EgovStringUtil {
         int index = source.indexOf(separator);
         while (index >= 0 && cnt < (arraylength - 1)) {
             returnVal[cnt] = source.substring(index0, index);
-            index0 = index + 1;
-            index = source.indexOf(separator, index + 1);
+            index0 = index + separator.length();
+            index = source.indexOf(separator, index + separator.length());
             cnt++;
         }
         returnVal[cnt] = source.substring(index0);
@@ -722,13 +713,9 @@ public class EgovStringUtil {
     /**
      * 문자열 A에서 Z사이의 랜덤 문자열을 구하는 기능을 제공 시작문자열과 종료문자열 사이의 랜덤 문자열을 구하는 기능
      *
-     * @param startChr
      *            - 첫 문자
-     * @param endChr
      *            - 마지막문자
      * @return 랜덤문자
-     * @exception MyException
-     * @see
      */
 	public static String getRandomStr(char startChr, char endChr) {
 
@@ -765,15 +752,10 @@ public class EgovStringUtil {
      * String temp = new String(문자열.getBytes("8859_1"),"KSC5601"); => UTF-8 에서
      * EUC-KR
      *
-     * @param srcString
      *            - 문자열
-     * @param srcCharsetNm
      *            - 원래 CharsetNm
-     * @param charsetNm
      *            - CharsetNm
      * @return 인(디)코딩 문자열
-     * @exception MyException
-     * @see
      */
     public static String getEncdDcd(String srcString, String srcCharsetNm, String cnvrCharsetNm) {
 
@@ -840,15 +822,13 @@ public class EgovStringUtil {
      *
      * @param
      * @return Timestamp 값
-     * @exception MyException
-     * @see
      */
     public static String getTimeStamp() {
 
 	String rtnStr = null;
 
 	// 문자열로 변환하기 위한 패턴 설정(년도-월-일 시:분:초:초(자정이후 초))
-	String pattern = "yyyyMMddhhmmssSSS";
+	String pattern = "yyyyMMddHHmmssSSS";
 
 	SimpleDateFormat sdfCurrent = new SimpleDateFormat(pattern, Locale.KOREA);
     Timestamp ts = new Timestamp(System.currentTimeMillis());
@@ -861,10 +841,7 @@ public class EgovStringUtil {
     /**
      * html의 특수문자를 표현하기 위해
      *
-     * @param srcString
      * @return String
-     * @exception Exception
-     * @see
      */
     public static String getHtmlStrCnvr(String srcString) {
 

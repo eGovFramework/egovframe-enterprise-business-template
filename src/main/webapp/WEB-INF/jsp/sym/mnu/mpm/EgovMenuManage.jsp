@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovMenuManage.jsp
-  Description : 메뉴관리 조회 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.10    이용             최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이용
-    since    : 2009.03.10
---%>
+<%-- EgovMenuManage.jsp : 메뉴관리 조회 화면 (2009.03.10 이용) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -27,12 +15,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부시스템관리 > 메뉴목록관리</title>
 
@@ -117,15 +105,14 @@ function selectMenuManageList() {
  * 입력 화면 호출 함수
  ******************************************************** */
 function insertMenuManage() {
-    document.menuManageForm.action = "<c:url value='/sym/mnu/mpm/EgovMenuRegistInsert.do'/>";
-    document.menuManageForm.submit();   
+    location.href = "<c:url value='/sym/mnu/mpm/EgovMenuRegistInsert.do'/>";
 }
 
 /* ********************************************************
  * 일괄처리 화면호출 함수
  ******************************************************** */
 /* function bndeInsertMenuManage() {
-        document.menuManageForm.action = "<c:url value='/sym/mpm/EgovMenuRegistInsert.do'/>";
+        document.menuManageForm.action = "<c:url value='/sym/mnu/mpm/EgovMenuRegistInsert.do'/>";
         document.menuManageForm.submit();   
     }
  */
@@ -145,10 +132,10 @@ function selectUpdtMenuManageDetail(menuNo) {
  * 최초조회 함수
  ******************************************************** */
 function fMenuManageSelect(){ 
-    document.menuManageForm.action = "<c:url value='/sym/mpm/EgovMenuManageSelect.do'/>";
+    document.menuManageForm.action = "<c:url value='/sym/mnu/mpm/EgovMenuManageSelect.do'/>";
     document.menuManageForm.submit();
 }
-<c:if test="${!empty resultMsg}">alert("${resultMsg}");</c:if>
+<c:if test="${!empty resultMsg}">alert("<c:out value='${resultMsg}'/>");</c:if>
 -->
 </script>
 
@@ -187,6 +174,7 @@ function fMenuManageSelect(){
                                 <!--// Location -->
 
 								<form name="menuManageForm" action ="<c:url value='/sym/mnu/mpm/EgovMenuManageSelect.do'/>" method="post">
+								<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 								
 								<input name="pageIndex" type="hidden" value="<c:out value='${searchVO.pageIndex}'/>"/>
 								<input name="checkedMenuNoForDel" type="hidden" />
@@ -211,8 +199,8 @@ function fMenuManageSelect(){
                                     </div>
 
                                     <div class="right_col">
-                                        <a href="<c:url value='/sym/mpm/EgovMenuRegistInsert.do'/>" class="btn btn_blue_46 w_100" onclick="bndeInsertMenuManage(); return false;">일괄등록</a><!-- 일괄등록 -->
-                                        <a href="<c:url value='/sym/mpm/EgovMenuRegistInsert.do'/>" class="btn btn_blue_46 w_100" onclick="insertMenuManage(); return false;"><spring:message code="button.create" /></a><!-- 등록 -->
+                                        <a href="<c:url value='/sym/mnu/mpm/EgovMenuRegistInsert.do'/>" class="btn btn_blue_46 w_100" onclick="bndeInsertMenuManage(); return false;">일괄등록</a><!-- 일괄등록 -->
+                                        <a href="<c:url value='/sym/mnu/mpm/EgovMenuRegistInsert.do'/>" class="btn btn_blue_46 w_100" onclick="insertMenuManage(); return false;"><spring:message code="button.create" /></a><!-- 등록 -->
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fDeleteMenuList(); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
                                     </div>
                                 </div>
@@ -260,7 +248,7 @@ function fMenuManageSelect(){
                                                 </td>
                                                 <td><c:out value="${result.menuNo}"/></td>
                                                 <td>
-	                                                <a href="<c:url value='/sym/mpm/EgovMenuManageListDetailSelect.do?req_menuNo='/>${result.menuNo}" class="lnk" onclick="selectUpdtMenuManageDetail('<c:out value="${result.menuNo}"/>'); return false;">
+	                                                <a href="<c:url value='/sym/mnu/mpm/EgovMenuManageListDetailSelect.do?req_menuNo='/>${result.menuNo}" class="lnk" onclick="selectUpdtMenuManageDetail('<c:out value="${result.menuNo}"/>'); return false;">
 	                                                	<c:out value="${result.menuNm}"/>
 	                                                </a>
                                                 </td>

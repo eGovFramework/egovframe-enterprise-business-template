@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovProgramListRegist.jsp
-  Description : 프로그램목록 등록 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.10    이용             최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이용
-    since    : 2009.03.10
---%>
+<%-- EgovProgramListRegist.jsp : 프로그램목록 등록 화면 (2009.03.10 이용) --%>
 <%@ page contentType="text/html; charset=utf-8"%> 
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -18,25 +6,25 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="validator" uri="http://www.springmodules.org/tags/commons-validator" %>
+
 <c:url var="ImgUrl" value="/images"/>
+
 <!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부시스템관리 > 프로그램목록관리</title>
 
-<script type="text/javascript" src="<c:url value="/validator.do" />"></script>
-<validator:javascript formName="progrmManageVO" staticJavascript="false" xhtml="true" cdata="false"/>
+<script type="text/javascript" src="<c:url value="/js/EgovValidator.js" />"></script>
 <script language="javascript1.2" type="text/javaScript">
 <!--
 /* ********************************************************
@@ -70,7 +58,7 @@ function insertProgramListManage(form) {
     }
 
  
-<c:if test="${!empty resultMsg}">alert("${resultMsg}");</c:if>
+<c:if test="${!empty resultMsg}">alert("<c:out value='${resultMsg}'/>");</c:if>
 -->
 </script>
 </head>
@@ -107,7 +95,7 @@ function insertProgramListManage(form) {
                                 </div>
                                 <!--// Location -->
 
-								<form:form modelAttribute="progrmManageVO" action="/sym/prm/EgovProgramListRegist.do" method="post" >
+								<form:form modelAttribute="progrmManageVO" action="${pageContext.request.contextPath}/sym/prm/EgovProgramListRegist.do" method="post" >
 
                                 <h1 class="tit_1">내부시스템관리</h1>
 
@@ -182,9 +170,8 @@ function insertProgramListManage(form) {
                                     </div>
                                 </div>
                                 <!-- // 목록/저장버튼 끝  -->
-                                
+
                                 <!-- 검색조건 유지 -->
-                                <input name="cmd" type="hidden" value="<c:out value='insert'/>"/>
                                 <input name="searchCondition" type="hidden" value="<c:out value="${param.searchCondition}" />">
                                 <input name="searchKeyword" type="hidden" value="<c:out value="${param.searchKeyword}" />">
                                 <input name="pageIndex" type="hidden" value="<c:out value="${param.pageIndex}" />">

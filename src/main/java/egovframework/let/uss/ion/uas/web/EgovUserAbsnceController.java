@@ -1,10 +1,7 @@
 package egovframework.let.uss.ion.uas.web;
 
-import javax.annotation.Resource;
-
 import org.egovframe.rte.fdl.security.userdetails.util.EgovUserDetailsHelper;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,32 +9,30 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springmodules.validation.commons.DefaultBeanValidator;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import egovframework.com.cmm.util.EgovAuthorHelper;
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.com.cmm.LoginVO;
+import egovframework.com.cmm.annotation.RequireAdmin;
 import egovframework.let.uss.ion.uas.service.EgovUserAbsnceService;
 import egovframework.let.uss.ion.uas.service.UserAbsnce;
 import egovframework.let.uss.ion.uas.service.UserAbsnceVO;
+import javax.annotation.Resource;
+import javax.validation.Valid;
 
 /**
  * 사용자부재에 대한 controller 클래스를 정의한다.
  * 사용자부재에 대한 등록, 수정, 삭제, 조회, 반영확인 기능을 제공한다.
  * 사용자부재의 조회기능은 목록조회, 상세조회로 구분된다.
- * @author 공통서비스개발팀 lee.m.j
- * @since 2009.08.03
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.08.03  lee.m.j        최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.08.03 lee.m.j 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 lee.m.j
+ * @since 2009.08.03
  */
 @Controller
 public class EgovUserAbsnceController {
@@ -48,17 +43,12 @@ public class EgovUserAbsnceController {
 	@Resource(name = "egovUserAbsnceService")
 	private EgovUserAbsnceService egovUserAbsnceService;
 
-	@Autowired
-	private DefaultBeanValidator beanValidator;
-
 	/**
 	 * 사용자부재 목록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
 	@GetMapping("/uss/ion/uas/selectUserAbsnceListView.do")
 	public String selectUserAbsnceListView() throws Exception {
-
 		return "/uss/ion/uas/EgovUserAbsnceList";
 	}
 
@@ -68,7 +58,7 @@ public class EgovUserAbsnceController {
 	 * @return String - 리턴 Url
 	 */
 	@GetMapping("/uss/ion/uas/selectUserAbsnceList.do")
-	public String selectUserAbsnceList(@RequestParam("selAbsnceAt") String selAbsnceAt, @ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, Model model) throws Exception {
+	public String selectUserAbsnceList(@RequestParam(value="selAbsnceAt", defaultValue="A") String selAbsnceAt, @ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, Model model) throws Exception {
 
 		/** paging */
 		PaginationInfo paginationInfo = new PaginationInfo();
@@ -100,15 +90,16 @@ public class EgovUserAbsnceController {
 	 * @return String - 리턴 Url
 	 */
 	@GetMapping("/uss/ion/uas/getUserAbsnce.do")
-	public String selectUserAbsnce(@RequestParam("userId") String userId, @ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, Model model) throws Exception {
+	public String selectUserAbsnce(@ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, Model model) throws Exception {
 
-		userAbsnceVO.setUserId(userId);
+		// 소유권 검증 - 요청 파라미터가 아닌 로그인한 본인의 사용자ID만 조회할 수 있다.
+		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+		userAbsnceVO.setUserId(user.getId());
 		model.addAttribute("userAbsnce", egovUserAbsnceService.selectUserAbsnce(userAbsnceVO));
 		model.addAttribute("message", egovMessageSource.getMessage("success.common.select"));
 
 		UserAbsnceVO vo = (UserAbsnceVO) model.getAttribute("userAbsnce");
-
-		if (vo.getRegYn().equals("N"))
+		if (vo == null || vo.getRegYn() == null || vo.getRegYn().equals("N"))
 			return "/uss/ion/uas/EgovUserAbsnceRegist";
 		else
 			return "/uss/ion/uas/EgovUserAbsnceUpdt";
@@ -120,8 +111,10 @@ public class EgovUserAbsnceController {
 	 * @return String - 리턴 Url
 	 */
 	@GetMapping("/uss/ion/uas/addViewUserAbsnce.do")
-	public String insertUserAbsnceView(@RequestParam("userId") String userId, @ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, Model model) throws Exception {
-		userAbsnceVO.setUserId(userId);
+	public String insertUserAbsnceView(@ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, Model model) throws Exception {
+		// 소유권 검증 - 요청 파라미터가 아닌 로그인한 본인의 사용자ID로만 등록화면을 구성한다.
+		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+		userAbsnceVO.setUserId(user.getId());
 		model.addAttribute("userAbsnce", egovUserAbsnceService.selectUserAbsnce(userAbsnceVO));
 		model.addAttribute("message", egovMessageSource.getMessage("success.common.select"));
 
@@ -134,18 +127,18 @@ public class EgovUserAbsnceController {
 	 * @return String - 리턴 Url
 	 */
 	@PostMapping("/uss/ion/uas/addUserAbsnce.do")
-	public String insertUserAbsnce(@ModelAttribute("userAbsnce") UserAbsnce userAbsnce, @ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO, BindingResult bindingResult,
+	public String insertUserAbsnce(@Valid @ModelAttribute("userAbsnce") UserAbsnce userAbsnce, BindingResult bindingResult, @ModelAttribute("userAbsnceVO") UserAbsnceVO userAbsnceVO,
 			Model model) throws Exception {
-
-		beanValidator.validate(userAbsnce, bindingResult); //validation 수행
 
 		if (bindingResult.hasErrors()) {
 			model.addAttribute("userAbsnceVO", userAbsnceVO);
-			return "/uss/ion/msi/EgovMainImageRegist";
+			return "/uss/ion/uas/EgovUserAbsnceRegist";
 		} else {
 			LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+			// 소유권 검증 - 요청 파라미터가 아닌 로그인한 본인의 사용자ID로만 등록할 수 있다.
+			userAbsnce.setUserId(user.getId());
+			userAbsnceVO.setUserId(user.getId());
 			userAbsnce.setLastUpdusrId(user.getId());
-			// userAbsnce.setLastUpdusrId("jung");
 
 			model.addAttribute("userAbsnce", egovUserAbsnceService.insertUserAbsnce(userAbsnce, userAbsnceVO));
 			model.addAttribute("message", egovMessageSource.getMessage("success.common.insert"));
@@ -160,7 +153,7 @@ public class EgovUserAbsnceController {
 	 * @return String - 리턴 Url
 	 */
 	@PostMapping("/uss/ion/uas/updtUserAbsnce.do")
-	public String updateUserAbsnce(@ModelAttribute("userAbsnce") UserAbsnce userAbsnce, BindingResult bindingResult, Model model) throws Exception {
+	public String updateUserAbsnce(@Valid @ModelAttribute("userAbsnce") UserAbsnce userAbsnce, BindingResult bindingResult, Model model) throws Exception {
 
 		if (bindingResult.hasErrors()) {
 			model.addAttribute("userAbsnceVO", userAbsnce);
@@ -168,8 +161,9 @@ public class EgovUserAbsnceController {
 		} else {
 
 			LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+			// 소유권 검증 - 요청 파라미터가 아닌 로그인한 본인의 사용자ID만 수정할 수 있다.
+			userAbsnce.setUserId(user.getId());
 			userAbsnce.setLastUpdusrId(user.getId());
-			//userAbsnce.setLastUpdusrId("jung");
 
 			egovUserAbsnceService.updateUserAbsnce(userAbsnce);
 			return "forward:/uss/ion/uas/getUserAbsnce.do";
@@ -183,11 +177,15 @@ public class EgovUserAbsnceController {
 	 */
 	@PostMapping("/uss/ion/uas/removeUserAbsnce.do")
 	public String deleteUserAbsnce(UserAbsnceVO userAbsnceVO, @ModelAttribute("userAbsnce") UserAbsnce userAbsnce,
-			Model model) throws Exception {
+			Model model, RedirectAttributes redirectAttributes) throws Exception {
+
+		// 소유권 검증 - 요청 파라미터가 아닌 로그인한 본인의 사용자ID만 삭제할 수 있다.
+		LoginVO user = (LoginVO) EgovUserDetailsHelper.getAuthenticatedUser();
+		userAbsnce.setUserId(user.getId());
 
 		egovUserAbsnceService.deleteUserAbsnce(userAbsnce);
-		model.addAttribute("message", egovMessageSource.getMessage("success.common.delete"));
-		addAttributeSearch(userAbsnceVO, model);
+		redirectAttributes.addAttribute("message", egovMessageSource.getMessage("success.common.delete"));
+		addAttributeSearch(userAbsnceVO, redirectAttributes);
 		return "redirect:/uss/ion/uas/selectUserAbsnceList.do";
 	}
 
@@ -196,10 +194,25 @@ public class EgovUserAbsnceController {
 	 * @param userAbsnce - 사용자부재 model
 	 * @return String - 리턴 Url
 	 */
+	@RequireAdmin
 	@PostMapping("/uss/ion/uas/removeUserAbsnceList.do")
 	public String deleteUserAbsnceList(@RequestParam("userIds") String userIds, @ModelAttribute("userAbsnce") UserAbsnce userAbsnce, Model model) throws Exception {
+		String[] strUserIds = userIds != null ? userIds.split(";") : new String[0];
 
-		String[] strUserIds = userIds.split(";");
+		if (strUserIds.length == 0) {
+			model.addAttribute("message", egovMessageSource.getMessage("fail.common.delete"));
+			return "forward:/uss/ion/uas/selectUserAbsnceList.do";
+		}
+
+		// 등록자 본인이 등록한 부재정보만 삭제할 수 있다. (하나라도 아니면 전체 거부)
+		for (int i = 0; i < strUserIds.length; i++) {
+			UserAbsnceVO searchVO = new UserAbsnceVO();
+			searchVO.setUserId(strUserIds[i]);
+			UserAbsnceVO vo = egovUserAbsnceService.selectUserAbsnce(searchVO);
+			if (vo == null || !EgovAuthorHelper.isRegisterByLoginId(vo.getFrstRegisterId())) {
+				return "cmm/error/accessDenied";
+			}
+		}
 
 		for (int i = 0; i < strUserIds.length; i++) {
 			userAbsnce.setUserId(strUserIds[i]);
@@ -236,11 +249,10 @@ public class EgovUserAbsnceController {
 		return "/uss/ion/uas/EgovUserAbsnceMainList";
 	}
 	
-	private void addAttributeSearch(UserAbsnceVO userAbsnceVO, Model model) {
-		model.addAttribute("searchCondition", userAbsnceVO.getSearchCondition());
-		model.addAttribute("searchKeyword", userAbsnceVO.getSearchKeyword());
-		model.addAttribute("pageIndex", userAbsnceVO.getPageIndex());
-
-		model.addAttribute("selAbsnceAt", userAbsnceVO.getSelAbsnceAt());
+	private void addAttributeSearch(UserAbsnceVO userAbsnceVO, RedirectAttributes redirectAttributes) {
+		redirectAttributes.addAttribute("searchCondition", userAbsnceVO.getSearchCondition());
+		redirectAttributes.addAttribute("searchKeyword", userAbsnceVO.getSearchKeyword());
+		redirectAttributes.addAttribute("pageIndex", userAbsnceVO.getPageIndex());
+		redirectAttributes.addAttribute("selAbsnceAt", userAbsnceVO.getSelAbsnceAt());
 	}
 }

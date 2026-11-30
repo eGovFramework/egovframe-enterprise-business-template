@@ -13,29 +13,24 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-import javax.servlet.http.HttpServletResponse;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import egovframework.com.cmm.EgovWebUtil;
 import egovframework.com.cmm.util.EgovResourceCloseHelper;
+import javax.servlet.http.HttpServletResponse;
 
 /**
- * @Class Name  : EgovFormBasedFileUtil.java
- * @Description : Form-based File Upload 유틸리티
- * @Modification Information
+ * Form-based File Upload 유틸리티
  *
- *   수정일                수정자              수정내용
- *   ----------   --------     ---------------------------
- *   2009.08.26   한성곤               최초 생성
- *   2017.03.03     조성원 	            시큐어코딩(ES)-부적절한 예외 처리[CWE-253, CWE-440, CWE-754]
- *   2019.12.09   신용호               KISA 보안약점 조치 (위험한 형식 파일 업로드) : uploadFiles 삭제  => EgovFileUploadUtil.uploadFilesExt(확장자 기록) 대체
+ * <pre>
+ * 2009.08.26 한성곤 최초 생성
+ * 2017.03.03 조성원 시큐어코딩(ES)-부적절한 예외 처리[CWE-253, CWE-440, CWE-754]
+ * 2019.12.09 신용호 KISA 보안약점 조치 (위험한 형식 파일 업로드) : uploadFiles 삭제  => EgovFileUploadUtil.uploadFilesExt(확장자 기록) 대체
+ * </pre>
  *
  * @author 공통컴포넌트 개발팀 한성곤
  * @since 2009.08.26
- * @version 1.0
- * @see
  */
 public class EgovFormBasedFileUtil {
 	/** Buffer size */
@@ -48,7 +43,6 @@ public class EgovFormBasedFileUtil {
 	/**
 	 * 오늘 날짜 문자열 취득.
 	 * ex) 20090101
-	 * @return
 	 */
 	public static String getTodayString() {
 		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd", Locale.getDefault());
@@ -58,7 +52,6 @@ public class EgovFormBasedFileUtil {
 
 	/**
 	 * 물리적 파일명 생성.
-	 * @return
 	 */
 	public static String getPhysicalFileName() {
 		return EgovFormBasedUUID.randomUUID().toString().replaceAll("-", "").toUpperCase();
@@ -67,11 +60,8 @@ public class EgovFormBasedFileUtil {
 	/**
 	 * 파일명 변환.
 	 * @param filename String
-	 * @return
-	 * @throws Exception
 	 */
 	protected static String convert(String filename) throws Exception {
-		//return java.net.URLEncoder.encode(filename, "utf-8");
 		return filename;
 	}
 
@@ -79,7 +69,6 @@ public class EgovFormBasedFileUtil {
 	 * Stream으로부터 파일을 저장함.
 	 * @param is InputStream
 	 * @param file File
-	 * @throws IOException
 	 */
 	public static long saveFile(InputStream is, File file) throws IOException {
 		//KISA 보안약점 조치 (2018-10-29, 윤창원)
@@ -121,12 +110,6 @@ public class EgovFormBasedFileUtil {
 	/**
 	 * 파일을 Upload 처리한다. (삭제)
 	 * EgovFileUploadUtil.uploadFilesExt(확장자 확인) 대체
-	 *
-	 * @param request
-	 * @param where
-	 * @param maxFileSize
-	 * @return
-	 * @throws Exception
 	 */
 	/*
 	public static List<EgovFormBasedFileVo> uploadFiles(HttpServletRequest request, String where, long maxFileSize) throws Exception {
@@ -189,13 +172,6 @@ public class EgovFormBasedFileUtil {
 
 	/**
 	 * 파일을 Download 처리한다.
-	 *
-	 * @param response
-	 * @param where
-	 * @param serverSubPath
-	 * @param physicalName
-	 * @param original
-	 * @throws Exception
 	 */
 	public static void downloadFile(HttpServletResponse response, String where, String serverSubPath, String physicalName, String original) throws Exception {
 		String downFileName = where + SEPERATOR + serverSubPath + SEPERATOR + physicalName;
@@ -241,13 +217,6 @@ public class EgovFormBasedFileUtil {
 	 *
 	 * mimeType의 경우는 JSP 상에서 다음과 같이 얻을 수 있다.
 	 * getServletConfig().getServletContext().getMimeType(name);
-	 *
-	 * @param response
-	 * @param where
-	 * @param serverSubPath
-	 * @param physicalName
-	 * @param mimeType
-	 * @throws Exception
 	 */
 	public static void viewFile(HttpServletResponse response, String where, String serverSubPath, String physicalName, String mimeTypeParam) throws Exception {
 		String mimeType = mimeTypeParam;

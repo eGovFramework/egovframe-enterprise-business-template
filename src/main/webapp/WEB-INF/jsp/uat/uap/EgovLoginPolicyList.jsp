@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovLoginPolicyList.jsp
-  Description : EgovLoginPolicyList 화면
-  Modification Information
-
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.02.01   lee.m.j            최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
-
-    author   : 공통서비스 개발팀 lee.m.j
-    since    : 2009.02.01
---%>
+<%-- EgovLoginPolicyList.jsp : EgovLoginPolicyList 화면 (2009.02.01 lee.m.j) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -23,12 +11,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부서비스관리 > 로그인정책관리</title>
 

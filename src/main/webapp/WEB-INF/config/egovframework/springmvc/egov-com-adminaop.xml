@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- @RequireAdmin 메소드 : 로그인·관리자(ROLE_ADMIN) 권한 검증 AOP
+	     (컨트롤러와 같은 DispatcherServlet 컨텍스트에 있어야 프록시 적용) -->
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+	<bean id="egov.adminAuthorizationAspect" class="egovframework.com.cmm.util.EgovAdminAuthorizationAspect" />
+
+	<aop:config>
+		<aop:pointcut id="egov.requireAdminMethod" expression="@annotation(egovframework.com.cmm.annotation.RequireAdmin)" />
+
+		<aop:aspect ref="egov.adminAuthorizationAspect">
+			<aop:around pointcut-ref="egov.requireAdminMethod" method="requireAdmin" />
+		</aop:aspect>
+	</aop:config>
+
+</beans>

@@ -3,27 +3,27 @@ package egovframework.let.cop.bbs.service;
 import java.io.Serializable;
 
 import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.egovframe.rte.ptl.reactive.validation.EgovNullCheck;
+
+import javax.validation.constraints.Size;
 
 /**
  * 게시물에 대한 데이터 처리 모델 클래스
+ *
+ * <pre>
+ * 2009.03.06 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통 서비스 개발팀 이삼섭
  * @since 2009.03.06
- * @version 1.0
- * @see
- *  
- * <pre>
- * << 개정이력(Modification Information) >>
- * 
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.06  이삼섭          최초 생성
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *  
- *  </pre>
  */
-@SuppressWarnings("serial")
 public class Board implements Serializable {
 
+	/**
+	 *  serialVersion UID
+	 */
+	private static final long serialVersionUID = -8868310931851410226L;
 	/**
 	 * 게시물 첨부파일 아이디
 	 */
@@ -51,10 +51,14 @@ public class Board implements Serializable {
 	/**
 	 * 게시시작일
 	 */
+	@EgovNullCheck
+	@Size(max=10)
 	private String ntceBgnde = "";
 	/**
 	 * 게시종료일
 	 */
+	@EgovNullCheck
+	@Size(max=10)
 	private String ntceEndde = "";
 	/**
 	 * 게시자 아이디
@@ -63,10 +67,13 @@ public class Board implements Serializable {
 	/**
 	 * 게시자명
 	 */
+	@EgovNullCheck
+	@Size(max=20)
 	private String ntcrNm = "";
 	/**
 	 * 게시물 내용
 	 */
+	@EgovNullCheck
 	private String nttCn = "";
 	/**
 	 * 게시물 아이디
@@ -79,6 +86,8 @@ public class Board implements Serializable {
 	/**
 	 * 게시물 제목
 	 */
+	@EgovNullCheck
+	@Size(max=1200)
 	private String nttSj = "";
 	/**
 	 * 부모글번호
@@ -87,6 +96,8 @@ public class Board implements Serializable {
 	/**
 	 * 패스워드
 	 */
+	@EgovNullCheck
+	@Size(max=20)
 	private String password = "";
 	/**
 	 * 조회수
@@ -111,12 +122,12 @@ public class Board implements Serializable {
 	/**
 	 * 게시 종료일
 	 */
-	private String ntceEnddeView = ""; 
+	private String ntceEnddeView = "";
 	/**
 	 * 게시 시작일
 	 */
 	private String ntceBgndeView = "";
-	
+
 	/**
 	 * atchFileId attribute를 리턴한다.
 	 * @return the atchFileId

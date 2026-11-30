@@ -17,22 +17,15 @@ import org.slf4j.LoggerFactory;
 import com.ibm.icu.util.ChineseCalendar;
 
 /**
- *
  * Date 에 대한 Util 클래스
- * @author 공통서비스 개발팀 이중호
- * @since 2009.02.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.02.01  이중호          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.02.01 이중호 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이중호
+ * @since 2009.02.01
  */
 public class EgovDateUtil {
 
@@ -267,8 +260,12 @@ public class EgovDateUtil {
 		}
 		if (EgovStringUtil.isNullToString(fromDateFormat).trim().equals(""))
 			_fromDateFormat = "yyyyMMddHHmmss"; // default값
+		else
+			_fromDateFormat = fromDateFormat;
 		if (EgovStringUtil.isNullToString(toDateFormat).trim().equals(""))
 			_toDateFormat = "yyyy-MM-dd HH:mm:ss"; // default값
+		else
+			_toDateFormat = toDateFormat;
 
 		try {
 			simpledateformat = new SimpleDateFormat(_fromDateFormat, Locale.getDefault());
@@ -354,13 +351,13 @@ public class EgovDateUtil {
 	 */
 	public static String formatTime(String sTime, String ch) {
 		String timeStr = validChkTime(sTime);
-		return timeStr.substring(0, 2) + ch + timeStr.substring(2, 4) + ch + timeStr.substring(4, 6);
+		// validChkTime은 4자리(HHmm)만 반환하므로 초 단위 분기는 도달할 수 없다.
+		return timeStr.substring(0, 2) + ch + timeStr.substring(2, 4);
 	}
 
 	/**
 	 * 연도를 입력 받아 해당 연도 2월의 말일(일수)를 문자열로 반환한다.
 	 *
-	 * @param year
 	 * @return 해당 연도 2월의 말일(일수)
 	 */
 	public String leapYear(int year) {
@@ -375,9 +372,9 @@ public class EgovDateUtil {
 	 * <p>입력받은 연도가 윤년인지 아닌지 검사한다.</p>
 	 *
 	 * <pre>
-	 * DateUtil.isLeapYear(2004) = false
-	 * DateUtil.isLeapYear(2005) = true
-	 * DateUtil.isLeapYear(2006) = true
+	 * DateUtil.isLeapYear(2004) = true
+	 * DateUtil.isLeapYear(2005) = false
+	 * DateUtil.isLeapYear(2006) = false
 	 * </pre>
 	 *
 	 * @param  year 연도
@@ -385,9 +382,9 @@ public class EgovDateUtil {
 	 */
 	public static boolean isLeapYear(int year) {
 		if (year % 4 == 0 && year % 100 != 0 || year % 400 == 0) {
-			return false;
+			return true;
 		}
-		return true;
+		return false;
 	}
 
 	/**
@@ -512,7 +509,6 @@ public class EgovDateUtil {
 		long rand = ((r.nextLong() >>> 1) % (endDate.getTimeInMillis() - beginDate.getTimeInMillis() + 1)) + beginDate.getTimeInMillis();
 
 		GregorianCalendar cal = new GregorianCalendar();
-		//SimpleDateFormat calformat = new SimpleDateFormat("yyyy-MM-dd");
 		SimpleDateFormat calformat = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH);
 		cal.setTimeInMillis(rand);
 		randomDate = calformat.format(cal.getTime());
@@ -662,7 +658,7 @@ public class EgovDateUtil {
 
 		String retYMD = retYear + retMonth + retDay;
 
-		if (sDate.equals(retYMD)) {
+		if (dateStr.equals(retYMD)) {
 			ret = true;
 		}
 
@@ -767,7 +763,6 @@ public class EgovDateUtil {
 	 * @param hour 시간
 	 * @param minute 분
 	 * @param formatStr 포멧스트링
-	 * @return
 	 */
 	public static String addYMDtoDayTime(String sDate, String sTime, int year, int month, int day, int hour, int minute, String formatStr) {
 		String dateStr = validChkDate(sDate);
@@ -819,8 +814,6 @@ public class EgovDateUtil {
 
 	/**
 	 * 입력된 일자 문자열을 확인하고 8자리로 리턴
-	 * @param sDate
-	 * @return
 	 */
 	public static String validChkDate(String dateStr) {
 		String _dateStr = dateStr;
@@ -836,8 +829,6 @@ public class EgovDateUtil {
 
 	/**
 	 * 입력된 일자 문자열을 확인하고 8자리로 리턴
-	 * @param sDate
-	 * @return
 	 */
 	public static String validChkTime(String timeStr) {
 		String _timeStr = timeStr;

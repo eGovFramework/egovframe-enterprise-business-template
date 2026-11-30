@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egovframe-enterprise-business-template
+  labels:
+    app.kubernetes.io/name: egovframe-enterprise-business-template
+    app.kubernetes.io/part-of: egovframe-template
+spec:
+  # 기본 DB 는 HSQL 인메모리, 첨부파일은 emptyDir 이므로 Pod 간 공유되지 않음. 외부 DB·공유 스토리지 연동 전까지 1개로 유지
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: egovframe-enterprise-business-template
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: egovframe-enterprise-business-template
+        app.kubernetes.io/part-of: egovframe-template
+    spec:
+      automountServiceAccountToken: false
+      # Dockerfile 의 실행 계정(UID/GID 1000)과 동일
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          # Replace with your registry/tag, e.g. ghcr.io/<org>/egovframe-enterprise-business-template:4.3.0
+          image: egovframe-enterprise-business-template:4.3.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # JVM 옵션 : 컨테이너 메모리 limit 기준으로 힙 크기 결정
+            - name: JAVA_OPTS
+              value: "-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          # 기동(WAR 전개·스프링 컨텍스트 로딩) 완료까지 최대 5분 대기
+          startupProbe:
+            httpGet:
+              path: /egovframe-enterprise-business-template/uat/uia/egovLoginUsr.do
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /egovframe-enterprise-business-template/uat/uia/egovLoginUsr.do
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /egovframe-enterprise-business-template/uat/uia/egovLoginUsr.do
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Tomcat 이 webapps(WAR 전개) · work · logs 에 기록하므로 false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            # 첨부파일 (Globals.fileStorePath = /upload/ebt)
+            - name: upload
+              mountPath: /upload
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        # Pod 재생성 시 삭제됨. 운영은 PVC 로 교체 (예: persistentVolumeClaim: { claimName: <pvc> })
+        - name: upload
+          emptyDir: {}

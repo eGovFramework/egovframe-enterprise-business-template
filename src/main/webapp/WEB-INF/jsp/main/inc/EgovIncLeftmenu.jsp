@@ -1,16 +1,5 @@
-<%--
-  Class Name : EgovIncLeftmenu.jsp
-  Description : 좌메뉴화면(include)
-  Modification Information
-
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2011.08.31   JJY       경량환경 버전 생성
-
-    author   : 실행환경개발팀 JJY
-    since    : 2011.08.31
---%>
-<%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
+<%-- EgovIncLeftmenu.jsp : 좌메뉴 화면(include) (2011.08.31 JJY) --%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import ="egovframework.com.cmm.LoginVO" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
@@ -28,7 +17,6 @@
 		}
 		var leftStartMenuValue = document.getElementById("baseMenuNo").value;
 		if (leftStartMenuValue==null || leftStartMenuValue=="" || leftStartMenuValue=="null") leftStartMenuValue = '1000000';
-		console.log("leftStartMenuValue = "+leftStartMenuValue);
 		
 		// 서브 메뉴 생성
 		function subMenuTag(menuList, mainMenuNo) {
@@ -37,7 +25,7 @@
 				var itemList = item.split('|');
 				
 				if ( mainMenuNo == itemList[1] ) {
-					subMenuTag += '<li><a href="<c:url value='/'/>'+itemList[5].substr(1)+'">'+itemList[2]+'</a></li>';
+					subMenuTag += '<li><a href="<c:url value="/"/>'+itemList[5].substr(1)+'">'+itemList[2]+'</a></li>';
 				}
 			});
 			if (subMenuTag != "") subMenuTag = "<ul>"+subMenuTag+"</ul>";
@@ -48,16 +36,13 @@
 		var mainMenuTag = "";
 		
 		menuList.forEach(function(item,index){
-			console.log(item,index);
 			var itemList = item.split('|');
 			switch(leftStartMenuValue) {
 			case itemList[0]:
 				topMenuTag = "<h2>"+itemList[2]+"</h2>";
 			    break;
 			case itemList[1]:
-				mainMenuTag += '<li><a href="<c:url value='/'/>'+itemList[5].substr(1)+'">'+itemList[2]+'</a>'
-								+ subMenuTag(menuList, itemList[0])
-								+ '</li>';
+				mainMenuTag += '<li><a href="<c:url value="/"/>'+itemList[5].substr(1)+'">'+itemList[2]+'</a>'+subMenuTag(menuList, itemList[0])+'</li>';
 			    break;
 			default:
 			    break;

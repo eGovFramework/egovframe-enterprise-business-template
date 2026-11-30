@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.ImportResource;
 import org.springframework.test.context.ContextConfiguration;
@@ -37,6 +38,9 @@ import lombok.extern.slf4j.Slf4j;
 @ContextConfiguration(classes = { EgovBBSAttributeManageServiceImplTestInsertBBSMastetInfTest.class,
 		EgovTestAbstractSpring.class })
 
+// 루트 컨텍스트의 component-scan(egovframework) 이 이 테스트용 @Configuration 을 집어 context-*.xml 을 다시 import 하면
+// context-security.xml 의 http 체인이 두 번 등록돼 기동에 실패한다. 웹 통합 테스트(web-integration)에서는 스캔 대상에서 뺀다.
+@Profile("!web-integration")
 @Configuration
 
 @ImportResource({ "classpath*:egovframework/spring/com/context-idgen.xml", })
@@ -59,8 +63,6 @@ class EgovBBSAttributeManageServiceImplTestInsertBBSMastetInfTest extends EgovTe
 
 	/**
 	 * 신규 게시판 속성정보를 생성한다.
-	 * 
-	 * @throws Exception
 	 */
 	@Test
 	void test() throws Exception {
@@ -70,14 +72,11 @@ class EgovBBSAttributeManageServiceImplTestInsertBBSMastetInfTest extends EgovTe
 		// 게시판ID
 		final LocalDateTime now = LocalDateTime.now();
 		final String now2 = now.format(DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss"));
-//		final String now3 = now.format(DateTimeFormatter.ofPattern("uuuuMMddHHmmssS"));
-//		boardMaster.setBbsId("TEST_" + now3);
 
-		// 게시판유형코드
-		// SELECT A.* FROM LETTCCMMNDETAILCODE AS A WHERE A.CODE_ID = 'COM004';
+		// 게시판유형코드 (COM004)
 		boardMaster.setBbsTyCode("BBST01");
 
-		// SELECT A.* FROM LETTCCMMNDETAILCODE AS A WHERE A.CODE_ID = 'COM009';
+		// 게시판속성코드 (COM009)
 		boardMaster.setBbsAttrbCode("BBSA03");
 
 		// 게시판명

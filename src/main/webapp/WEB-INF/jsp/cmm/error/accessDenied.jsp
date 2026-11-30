@@ -8,12 +8,12 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 	
 <title>eGovFrame 템플릿</title>
 
@@ -32,9 +32,10 @@
 
     <div class="wrap">
         <div class="error_page">
-            <h1>Error</h1>
+            <h1>Access Denied</h1>
             <div class="inner">
-                <p>세션이 만료되었습니다.</p>
+                <p>해당 기능에 대한 접근 권한이 없습니다.</p>
+                <p>등록자 본인 또는 권한이 있는 사용자만 이용할 수 있습니다.</p>
 <!--                 <p>데이터 처리 중 오류가 발생하였습니다.</p>
                 <p>수행중 오류가 발생하였습니다.</p>
                 <p>알 수 없는 오류가 발생하였습니다.</p>

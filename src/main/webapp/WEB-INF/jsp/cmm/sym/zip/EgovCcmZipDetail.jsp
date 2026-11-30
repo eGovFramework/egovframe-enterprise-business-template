@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovCcmZipDetail.jsp
-  Description : EgovCcmZipDetail 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.04.01   이중호      최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
-     2023.06.09   우시재 		NSR 보안조치 (우편코드 크로스사이트 스크립트 방지)
- 
-    author   : 공통서비스 개발팀 이중호
-    since    : 2009.04.01
---%>
+<%-- EgovCcmZipDetail.jsp : EgovCcmZipDetail 화면 (2009.04.01 이중호) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>
@@ -24,17 +11,17 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="<c:url value='/'/>css/base.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/layout.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/component.css">
-	<link rel="stylesheet" href="<c:url value='/'/>css/page.css">
-	<script src="<c:url value='/'/>js/jquery-1.11.2.min.js"></script>
-	<script src="<c:url value='/'/>js/ui.js"></script>
+	<link rel="stylesheet" href="<c:url value='/css/base.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/layout.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/component.css'/>">
+	<link rel="stylesheet" href="<c:url value='/css/page.css'/>">
+	<script src="<c:url value='/js/jquery-1.11.2.min.js'/>"></script>
+	<script src="<c:url value='/js/ui.js'/>"></script>
 
 <title>내부업무 사이트 > 내부시스템관리 > 우편번호관리</title>
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
 <meta http-equiv="content-language" content="ko">
-<link type="text/css" rel="stylesheet" href="/css_old/com.css">
+<link type="text/css" rel="stylesheet" href="<c:url value='/css_old/com.css'/>">
 <link href="<c:url value='/css_old/button.css' />" rel="stylesheet" type="text/css">
 <script type="text/javaScript" language="javascript">
 <!--
@@ -50,8 +37,8 @@ function fn_egov_list_Zip(){
 function fn_egov_modify_Zip(){
     var varForm              = document.all["Form"];
     varForm.action           = "<c:url value='/sym/ccm/zip/EgovCcmZipModify.do'/>";
-    varForm.zip.value        = "${result.zip}";
-    varForm.sn.value         = "${result.sn}";
+    varForm.zip.value        = "<c:out value='${result.zip}'/>";
+    varForm.sn.value         = "<c:out value='${result.sn}'/>";
     varForm.submit();
 }
 /* ********************************************************
@@ -61,8 +48,8 @@ function fn_egov_delete_Zip(){
     if (confirm("<spring:message code='common.delete.msg'/>")) {
         var varForm              = document.all["Form"];
         varForm.action           = "<c:url value='/sym/ccm/zip/EgovCcmZipRemove.do'/>";
-        varForm.zip.value        = "${result.zip}";
-        varForm.sn.value         = "${result.sn}";
+        varForm.zip.value        = "<c:out value='${result.zip}'/>";
+        varForm.sn.value         = "<c:out value='${result.sn}'/>";
         varForm.submit();
     }
 }
@@ -103,6 +90,7 @@ function fn_egov_delete_Zip(){
                                 <!--// Location -->
 
 								<form name="Form" method="post" action="<c:url value='/sym/ccm/zip/EgovCcmZipModify.do'/>">
+								<c:if test="${not empty _csrf}"><input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/></c:if>
 								
 								<input type="hidden" name="zip">
 								<input type="hidden" name="sn">
@@ -175,11 +163,15 @@ function fn_egov_delete_Zip(){
                                 <!-- 목록/저장버튼  -->
                                 <div class="board_view_bot">
                                     <div class="left_col btn3">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="#LINK" class="btn btn_skyblue_h46 w_100" onclick="fn_egov_delete_Zip(); return false;"><spring:message code="button.delete" /></a><!-- 삭제 -->
+                                        </c:if>
                                     </div>
 
                                     <div class="right_col btn1">
+                                        <c:if test="${isRegister}"><%-- 등록자 본인만 수정/삭제 가능 --%>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_modify_Zip(); return false;"><spring:message code="button.update" /></a><!-- 수정 -->
+                                        </c:if>
                                         <a href="#LINK" class="btn btn_blue_46 w_100" onclick="fn_egov_list_Zip(); return false;"><spring:message code="button.list" /></a><!-- 목록 -->
                                     </div>
                                 </div>

@@ -1,0 +1,38 @@
+# 앱 Deployment 에 MySQL 접속정보 주입 (globals.properties 보다 우선, Globals.DbType → GLOBALS_DBTYPE)
+# (명령어) kubectl patch deployment egovframe-enterprise-business-template --patch-file k8s/mysql/app-mysql-patch.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: egovframe-enterprise-business-template
+spec:
+  template:
+    spec:
+      # MySQL 준비 완료까지 대기
+      initContainers:
+        - name: wait-for-mysql
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z -w2 egovframe-enterprise-business-template-mysql 3306; do echo waiting for mysql; sleep 2; done
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+      containers:
+        - name: app
+          env:
+            - name: GLOBALS_DBTYPE
+              value: mysql
+            - name: GLOBALS_URL
+              value: jdbc:log4jdbc:mysql://egovframe-enterprise-business-template-mysql:3306/ebt
+            - name: GLOBALS_USERNAME
+              value: ebt
+            - name: GLOBALS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: egovframe-enterprise-business-template-mysql
+                  key: password
+            - name: GLOBALS_HSQL_AUTOINIT
+              value: "false"

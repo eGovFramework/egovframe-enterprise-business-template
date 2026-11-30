@@ -6,37 +6,28 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
+import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.property.EgovPropertyService;
+import org.springframework.stereotype.Service;
+
 import egovframework.com.cmm.service.EgovFileMngService;
 import egovframework.com.cmm.service.FileVO;
 import egovframework.let.cop.bbs.service.Board;
 import egovframework.let.cop.bbs.service.BoardVO;
 import egovframework.let.cop.bbs.service.EgovBBSManageService;
 import egovframework.let.utl.fcc.service.EgovDateUtil;
-
-import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
-import org.egovframe.rte.fdl.cmmn.trace.LeaveaTrace;
-import org.egovframe.rte.fdl.property.EgovPropertyService;
-
 import javax.annotation.Resource;
-
-import org.springframework.stereotype.Service;
 
 /**
  * 게시물 관리를 위한 서비스 구현 클래스
- * @author 공통 서비스 개발팀 한성곤
- * @since 2009.03.19
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.03.19 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.03.19  이삼섭          최초 생성
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 한성곤
+ * @since 2009.03.19
  */
 @Service("EgovBBSManageService")
 public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements EgovBBSManageService {
@@ -50,14 +41,12 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
     @Resource(name = "propertiesService")
     protected EgovPropertyService propertyService;
 
-    @Resource(name="leaveaTrace") LeaveaTrace leaveaTrace;
-
     /**
      * 게시물 한 건을 삭제 한다.
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#deleteBoardArticle(egovframework.let.cop.bbs.brd.service.Board)
      */
-    public void deleteBoardArticle(Board board) throws Exception {
+    public void deleteBoardArticle(Board board) {
 	FileVO fvo = new FileVO();
 
 	fvo.setAtchFileId(board.getAtchFileId());
@@ -76,7 +65,7 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#insertBoardArticle(egovframework.let.cop.bbs.brd.service.Board)
      */
-    public void insertBoardArticle(Board board) throws Exception {
+    public void insertBoardArticle(Board board) {
 	// SORT_ORDR는 부모글의 소트 오더와 같게, NTT_NO는 순서대로 부여
 
 	if ("Y".equals(board.getReplyAt())) {
@@ -103,7 +92,7 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#selectBoardArticle(egovframework.let.cop.bbs.brd.service.BoardVO)
      */
-    public BoardVO selectBoardArticle(BoardVO boardVO) throws Exception {
+    public BoardVO selectBoardArticle(BoardVO boardVO) {
 	if (boardVO.isPlusCount()) {
 	    int iniqireCo = bbsMngDAO.selectMaxInqireCo(boardVO);
 
@@ -119,7 +108,7 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#selectBoardArticles(egovframework.let.cop.bbs.brd.service.BoardVO)
      */
-    public Map<String, Object> selectBoardArticles(BoardVO boardVO, String attrbFlag) throws Exception {
+    public Map<String, Object> selectBoardArticles(BoardVO boardVO, String attrbFlag) {
 	List<BoardVO> list = bbsMngDAO.selectBoardArticleList(boardVO);
 	List<BoardVO> result = new ArrayList<BoardVO>();
 
@@ -159,7 +148,7 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#updateBoardArticle(egovframework.let.cop.bbs.brd.service.Board)
      */
-    public void updateBoardArticle(Board board) throws Exception {
+    public void updateBoardArticle(Board board) {
 			bbsMngDAO.updateBoardArticle(board);
     }
 
@@ -168,7 +157,7 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#deleteGuestList(egovframework.let.cop.bbs.brd.service.BoardVO)
      */
-    public void deleteGuestList(BoardVO boardVO) throws Exception {
+    public void deleteGuestList(BoardVO boardVO) {
 	bbsMngDAO.deleteGuestList(boardVO);
     }
 
@@ -177,7 +166,7 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
      *
      * @see egovframework.let.cop.bbs.brd.service.EgovBBSManageService#selectGuestList(egovframework.let.cop.bbs.brd.service.BoardVO)
      */
-    public Map<String, Object> selectGuestList(BoardVO boardVO) throws Exception {
+    public Map<String, Object> selectGuestList(BoardVO boardVO) {
 	List<BoardVO> result = bbsMngDAO.selectGuestList(boardVO);
 	int cnt = bbsMngDAO.selectGuestListCnt(boardVO);
 
@@ -191,12 +180,8 @@ public class EgovBBSManageServiceImpl extends EgovAbstractServiceImpl implements
 
     /**
      * 방명록에 대한 패스워드를 조회 한다.
-     *
-     * @param board
-     * @return
-     * @throws Exception
      */
-    public String getPasswordInf(Board board) throws Exception {
+    public String getPasswordInf(Board board) {
 	return bbsMngDAO.getPasswordInf(board);
     }
 }

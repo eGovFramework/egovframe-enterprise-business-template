@@ -1,7 +1,5 @@
 package egovframework.let.sec.rgm.web;
 
-import javax.annotation.Resource;
-
 import org.egovframe.rte.fdl.property.EgovPropertyService;
 import org.egovframe.rte.ptl.mvc.tags.ui.pagination.PaginationInfo;
 import org.springframework.stereotype.Controller;
@@ -11,6 +9,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.support.SessionStatus;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import egovframework.com.cmm.EgovMessageSource;
 import egovframework.let.sec.ram.service.AuthorManageVO;
@@ -18,23 +17,18 @@ import egovframework.let.sec.ram.service.EgovAuthorManageService;
 import egovframework.let.sec.rgm.service.AuthorGroup;
 import egovframework.let.sec.rgm.service.AuthorGroupVO;
 import egovframework.let.sec.rgm.service.EgovAuthorGroupService;
+import javax.annotation.Resource;
 
 /**
  * 권한그룹에 관한 controller 클래스를 정의한다.
- * @author 공통서비스 개발팀 이문준
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.11  이문준          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.03.11 이문준 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이문준
+ * @since 2009.06.01
  */
 
 @Controller
@@ -56,7 +50,6 @@ public class EgovAuthorGroupController {
     /**
 	 * 권한 목록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping("/sec/rgm/EgovAuthorGroupListView.do")
     public String selectAuthorGroupListView() throws Exception {
@@ -69,7 +62,6 @@ public class EgovAuthorGroupController {
 	 * @param authorGroupVO AuthorGroupVO
 	 * @param authorManageVO AuthorManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value = "/sec/rgm/EgovAuthorGroupList.do")
 	public String selectAuthorGroupList(@ModelAttribute("authorGroupVO") AuthorGroupVO authorGroupVO,
@@ -107,13 +99,13 @@ public class EgovAuthorGroupController {
 	 * @param regYns String
 	 * @param authorGroup AuthorGroup
 	 * @return String
-	 * @exception Exception
 	 */
     @PostMapping(value = "/sec/rgm/EgovAuthorGroupInsert.do")
 	public String insertAuthorGroup(@RequestParam("userIds") String userIds,
 			@RequestParam("authorCodes") String authorCodes, @RequestParam("regYns") String regYns,
 			@RequestParam("mberTyCodes") String mberTyCode, final AuthorGroupVO authorGroupVO,
-			@ModelAttribute("authorGroup") AuthorGroup authorGroup, SessionStatus status, Model model)
+			@ModelAttribute("authorGroup") AuthorGroup authorGroup, SessionStatus status, Model model,
+			RedirectAttributes redirectAttributes)
 			throws Exception {
 		
     	String [] strUserIds = userIds.split(";");
@@ -132,8 +124,7 @@ public class EgovAuthorGroupController {
     	}
 
         status.setComplete();
-        model.addAttribute("message", egovMessageSource.getMessage("success.common.insert"));		
-        addAttributeSearch(authorGroupVO, model);
+        addAttributeSearch(authorGroupVO, redirectAttributes);
 		return "redirect:/sec/rgm/EgovAuthorGroupList.do";
 	}
 
@@ -146,7 +137,8 @@ public class EgovAuthorGroupController {
 	 */ 
     @PostMapping(value = "/sec/rgm/EgovAuthorGroupDelete.do")
 	public String deleteAuthorGroup(@RequestParam("userIds") String userIds, final AuthorGroupVO authorGroupVO,
-			@ModelAttribute("authorGroup") AuthorGroup authorGroup, SessionStatus status, Model model)
+			@ModelAttribute("authorGroup") AuthorGroup authorGroup, SessionStatus status, Model model,
+			RedirectAttributes redirectAttributes)
 			throws Exception {
 		
     	String [] strUserIds = userIds.split(";");
@@ -156,15 +148,15 @@ public class EgovAuthorGroupController {
     	}
     	
 		status.setComplete();
-		model.addAttribute("message", egovMessageSource.getMessage("success.common.delete"));
-		addAttributeSearch(authorGroupVO, model);
+		redirectAttributes.addAttribute("message", egovMessageSource.getMessage("success.common.delete"));
+		addAttributeSearch(authorGroupVO, redirectAttributes);
 		return "redirect:/sec/rgm/EgovAuthorGroupList.do";
 	}
     
-    private void addAttributeSearch(final AuthorGroupVO authorGroupVO, final Model model) {
-		model.addAttribute("searchCondition", authorGroupVO.getSearchCondition());
-		model.addAttribute("searchKeyword", authorGroupVO.getSearchKeyword());
-		model.addAttribute("pageIndex", authorGroupVO.getPageIndex());
+    private void addAttributeSearch(final AuthorGroupVO authorGroupVO, final RedirectAttributes redirectAttributes) {
+    	redirectAttributes.addAttribute("searchCondition", authorGroupVO.getSearchCondition());
+    	redirectAttributes.addAttribute("searchKeyword", authorGroupVO.getSearchKeyword());
+    	redirectAttributes.addAttribute("pageIndex", authorGroupVO.getPageIndex());
 	}
 
 

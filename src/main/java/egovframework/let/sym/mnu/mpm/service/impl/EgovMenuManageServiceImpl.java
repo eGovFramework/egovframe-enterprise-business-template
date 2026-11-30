@@ -3,44 +3,37 @@ package egovframework.let.sym.mnu.mpm.service.impl;
 import java.io.InputStream;
 import java.util.List;
 
-import egovframework.com.cmm.ComDefaultVO;
-import egovframework.let.sym.mnu.mpm.service.EgovMenuManageService;
-import egovframework.let.sym.mnu.mpm.service.MenuManageVO;
-import egovframework.let.sym.prm.service.ProgrmManageVO;
-import egovframework.let.sym.prm.service.impl.ProgrmManageDAO;
-
-import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
-import org.egovframe.rte.fdl.excel.EgovExcelService;
-
-import javax.annotation.Resource;
-
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.egovframe.rte.fdl.cmmn.EgovAbstractServiceImpl;
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
+import org.egovframe.rte.fdl.excel.EgovExcelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+
+import egovframework.com.cmm.ComDefaultVO;
+import egovframework.com.cmm.util.EgovAuthorHelper;
+import egovframework.let.sym.mnu.mpm.service.EgovMenuManageService;
+import egovframework.let.sym.mnu.mpm.service.MenuManageVO;
+import egovframework.let.sym.prm.service.ProgrmManageVO;
+import egovframework.let.sym.prm.service.impl.ProgrmManageDAO;
+import javax.annotation.Resource;
 
 /**
  * 메뉴목록관리, 생성, 사이트맵을 처리하는 비즈니스 구현 클래스를 정의한다.
- * @author 개발환경 개발팀 이용
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  이  용          최초 생성
- *   2011.07.01  서준식			자기 메뉴 정보를 상위메뉴 정보로 참조하는 메뉴정보가 있는지 조회하는
- *   							selectUpperMenuNoByPk() 메서드 추가
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.20 이 용          최초 생성
+ * 2011.07.01 서준식 자기 메뉴 정보를 상위메뉴 정보로 참조하는 메뉴정보가 있는지 조회하는 selectUpperMenuNoByPk() 메서드 추가
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 개발환경 개발팀 이용
+ * @since 2009.06.01
  */
 
 @Service("meunManageService")
@@ -55,16 +48,12 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	@Resource(name = "excelZipService")
 	private EgovExcelService excelZipService;
 
-	@Resource(name = "filterMultipartResolver")
-	CommonsMultipartResolver mailmultipartResolver;
-
 	/**
 	 * 메뉴 상세정보를 조회
 	 * @param vo ComDefaultVO
 	 * @return MenuManageVO
-	 * @exception Exception
 	 */
-	public MenuManageVO selectMenuManage(ComDefaultVO vo) throws Exception {
+	public MenuManageVO selectMenuManage(ComDefaultVO vo) {
 		return menuManageDAO.selectMenuManage(vo);
 	}
 
@@ -72,9 +61,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴 목록을 조회
 	 * @param vo ComDefaultVO
 	 * @return List
-	 * @exception Exception
 	 */
-	public List<?> selectMenuManageList(ComDefaultVO vo) throws Exception {
+	public List<?> selectMenuManageList(ComDefaultVO vo) {
 		return menuManageDAO.selectMenuManageList(vo);
 	}
 
@@ -82,9 +70,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴목록 총건수를 조회한다.
 	 * @param vo ComDefaultVO
 	 * @return int
-	 * @exception Exception
 	 */
-	public int selectMenuManageListTotCnt(ComDefaultVO vo) throws Exception {
+	public int selectMenuManageListTotCnt(ComDefaultVO vo) {
 		return menuManageDAO.selectMenuManageListTotCnt(vo);
 	}
 
@@ -92,9 +79,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴번호를 상위메뉴로 참조하고 있는 메뉴 존재여부를 조회
 	 * @param vo ComDefaultVO
 	 * @return int
-	 * @exception Exception
 	 */
-	public int selectUpperMenuNoByPk(MenuManageVO vo) throws Exception {
+	public int selectUpperMenuNoByPk(MenuManageVO vo) {
 		return menuManageDAO.selectUpperMenuNoByPk(vo);
 	}
 
@@ -102,51 +88,46 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴번호 존재 여부를 조회한다.
 	 * @param vo ComDefaultVO
 	 * @return int
-	 * @exception Exception
 	 */
-	public int selectMenuNoByPk(MenuManageVO vo) throws Exception {
+	public int selectMenuNoByPk(MenuManageVO vo) {
 		return menuManageDAO.selectMenuNoByPk(vo);
 	}
 
 	/**
 	 * 메뉴 정보를 등록
 	 * @param vo MenuManageVO
-	 * @exception Exception
 	 */
-	public void insertMenuManage(MenuManageVO vo) throws Exception {
+	public void insertMenuManage(MenuManageVO vo) {
 		menuManageDAO.insertMenuManage(vo);
 	}
 
 	/**
 	 * 메뉴 정보를 수정
 	 * @param vo MenuManageVO
-	 * @exception Exception
 	 */
-	public void updateMenuManage(MenuManageVO vo) throws Exception {
+	public void updateMenuManage(MenuManageVO vo) {
 		menuManageDAO.updateMenuManage(vo);
 	}
 
 	/**
 	 * 메뉴 정보를 삭제
 	 * @param vo MenuManageVO
-	 * @exception Exception
 	 */
-	public void deleteMenuManage(MenuManageVO vo) throws Exception {
+	public void deleteMenuManage(MenuManageVO vo) {
 		menuManageDAO.deleteMenuManage(vo);
 	}
 
 	/**
 	 * 화면에 조회된 메뉴 목록 정보를 데이터베이스에서 삭제
 	 * @param checkedMenuNoForDel String
-	 * @exception Exception
 	 */
-	public void deleteMenuManageList(String checkedMenuNoForDel) throws Exception {
+	public void deleteMenuManageList(String checkedMenuNoForDel) {
 		MenuManageVO vo = null;
 
 		String[] delMenuNo = checkedMenuNoForDel.split(",");
 
 		if (delMenuNo == null || (delMenuNo.length == 0)) {
-			throw new java.lang.Exception("String Split Error!");
+			throw new BaseRuntimeException("String Split Error!");
 		}
 		for (int i = 0; i < delMenuNo.length; i++) {
 			vo = new MenuManageVO();
@@ -160,9 +141,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	/**
 	 * 메뉴 목록을 조회
 	 * @return List
-	 * @exception Exception
 	 */
-	public List<?> selectMenuList() throws Exception {
+	public List<?> selectMenuList() {
 		return menuManageDAO.selectMenuList();
 	}
 
@@ -171,9 +151,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * MainMenu Head Menu 조회
 	 * @param vo MenuManageVO
 	 * @return List
-	 * @exception Exception
 	 */
-	public List<?> selectMainMenuHead(MenuManageVO vo) throws Exception {
+	public List<?> selectMainMenuHead(MenuManageVO vo) {
 		return menuManageDAO.selectMainMenuHead(vo);
 	}
 
@@ -181,9 +160,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * MainMenu Head Left 조회
 	 * @param vo MenuManageVO
 	 * @return List
-	 * @exception Exception
 	 */
-	public List<?> selectMainMenuLeft(MenuManageVO vo) throws Exception {
+	public List<?> selectMainMenuLeft(MenuManageVO vo) {
 		return menuManageDAO.selectMainMenuLeft(vo);
 	}
 
@@ -192,9 +170,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * @param  iMenuNo  int
 	 * @param  sUniqId  String
 	 * @return String
-	 * @exception Exception
 	 */
-	public String selectLastMenuURL(int iMenuNo, String sUniqId) throws Exception {
+	public String selectLastMenuURL(int iMenuNo, String sUniqId) {
 		MenuManageVO vo = new MenuManageVO();
 		vo.setMenuNo(selectLastMenuNo(iMenuNo, sUniqId));
 		return menuManageDAO.selectLastMenuURL(vo);
@@ -205,9 +182,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * @param  iMenuNo  int
 	 * @param  sUniqId  String
 	 * @return String
-	 * @exception Exception
 	 */
-	private int selectLastMenuNo(int iMenuNo, String sUniqId) throws Exception {
+	private int selectLastMenuNo(int iMenuNo, String sUniqId) {
 		int chkMenuNo = iMenuNo;
 		int cntMenuNo = 0;
 		for (; chkMenuNo > -1;) {
@@ -224,9 +200,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * @param  iMenuNo  int
 	 * @param  sUniqId  String
 	 * @return String
-	 * @exception Exception
 	 */
-	private int selectLastMenuNoChk(int iMenuNo, String sUniqId) throws Exception {
+	private int selectLastMenuNoChk(int iMenuNo, String sUniqId) {
 		MenuManageVO vo = new MenuManageVO();
 		vo.setMenuNo(iMenuNo);
 		vo.setTempValue(sUniqId);
@@ -243,12 +218,28 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 
 	/*### 일괄처리 프로세스 ###*/
 	/**
+	 * 일괄삭제(초기화) 대상 메뉴/프로그램이 모두 지정한 등록자가 등록한 것인지 확인한다.
+	 * @param frstRegisterId 등록자 고유ID
+	 * @return 모두 해당 등록자가 등록했으면 true
+	 */
+	@Override
+	public boolean isAllBndeRegister(String frstRegisterId) {
+		if (frstRegisterId == null) {
+			return false;
+		}
+		MenuManageVO menuVO = new MenuManageVO();
+		menuVO.setFrstRegisterId(frstRegisterId);
+		ProgrmManageVO progrmVO = new ProgrmManageVO();
+		progrmVO.setFrstRegisterId(frstRegisterId);
+		return menuManageDAO.selectMenuNotRegisterCnt(menuVO) == 0
+				&& progrmManageDAO.selectProgrmNotRegisterCnt(progrmVO) == 0;
+	}
+
+	/**
 	 * 메뉴일괄초기화 프로세스 메뉴목록테이블, 프로그램 목록테이블 전체 삭제
 	 * @return boolean
-	 * @exception Exception
 	 */
-	public boolean menuBndeAllDelete() throws Exception {
-		//if(!deleteAllProgrmDtls()){return false;} // 프로그램변경요청 테이블
+	public boolean menuBndeAllDelete() {
 		if (!deleteAllMenuList()) {
 			return false;
 		} // 메뉴정보 테이블
@@ -262,9 +253,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴일괄등록 프로세스
 	 * @param  vo MenuManageVO
 	 * @param  inputStream InputStream
-	 * @exception Exception
 	 */
-	public String menuBndeRegist(MenuManageVO vo, InputStream inputStream) throws Exception {
+	public String menuBndeRegist(MenuManageVO vo, InputStream inputStream) {
 
 		String message = bndeRegist(inputStream);
 		String sMessage = null;
@@ -311,15 +301,12 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴목록_프로그램목록 일괄생성
 	 * @param  inputStream InputStream
 	 * @return  String
-	 * @exception Exception
 	 */
-	private String bndeRegist(InputStream inputStream) throws Exception {
+	private String bndeRegist(InputStream inputStream) {
 		boolean success = false;
 		String requestValue = null;
-		//char FILE_SEPARATOR     = File.separatorChar;
 		int progrmSheetRowCnt = 0;
 		int menuSheetRowCnt = 0;
-		//String xlsFile = null;
 		try {
 			/*
 			오류 메세지 정보
@@ -341,7 +328,6 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 				return requestValue = "99";
 			} //메뉴정보테이블 데이타 존재오류.
 			Workbook hssfWB = excelZipService.loadWorkbook(inputStream);
-			//log.debug("hssfWB:::::"+hssfWB);
 			// 엑셀 파일 시트 갯수 확인 sheet = 2  첫번째시트 = 프로그램목록  두번째시트 = 메뉴목록
 			if (hssfWB.getNumberOfSheets() == 2) {
 				Sheet progrmSheet = hssfWB.getSheetAt(0); //프로그램목록 시트 가져오기
@@ -382,7 +368,7 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 				return requestValue = "93"; // 엑셀 시트갯수 오류
 			}
 
-		} catch (Exception e) {
+		} catch (DataAccessException e) {
 			LOGGER.debug("{}", e);
 
 			requestValue = "99";
@@ -394,18 +380,17 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 프로그램목록 일괄등록
 	 * @param  progrmSheet HSSFSheet
 	 * @return  boolean
-	 * @exception Exception
 	 */
-	private boolean progrmRegist(Sheet progrmSheet) throws Exception {
+	private boolean progrmRegist(Sheet progrmSheet) {
 		int count = 0;
 		boolean success = false;
 		try {
 			int rows = progrmSheet.getPhysicalNumberOfRows(); //행 갯수 가져오기
 			for (int j = 1; j < rows; j++) { //row 루프
 				ProgrmManageVO vo = new ProgrmManageVO();
+				vo.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId()); // 등록자 : 로그인 사용자
 				Row row = progrmSheet.getRow(j); //row 가져오기
 				if (row != null) {
-					//int cells=row.getPhysicalNumberOfCells(); //cell 갯수 가져오기
 
 					Cell cell = null;
 					cell = row.getCell(0); //프로그램명
@@ -438,7 +423,7 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 			} else {
 				success = false;
 			}
-		} catch (Exception e) {
+		} catch (DataAccessException e) {
 			LOGGER.debug("{}", e);
 
 			success = false;
@@ -450,27 +435,26 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴정보 일괄등록
 	 * @param menuSheet HSSFSheet
 	 * @return boolean
-	 * @exception Exception
 	 */
-	private boolean menuRegist(Sheet menuSheet) throws Exception {
+	private boolean menuRegist(Sheet menuSheet) {
 		boolean success = false;
 		int count = 0;
 		try {
 			int rows = menuSheet.getPhysicalNumberOfRows(); //행 갯수 가져오기
 			for (int j = 1; j < rows; j++) { //row 루프
 				MenuManageVO vo = new MenuManageVO();
+				vo.setFrstRegisterId(EgovAuthorHelper.getLoginUniqId()); // 등록자 : 로그인 사용자
 				Row row = menuSheet.getRow(j); //row 가져오기
 				if (row != null) {
-					//int cells=row.getPhysicalNumberOfCells(); //cell 갯수 가져오기
 					Cell cell = null;
 					cell = row.getCell(0); //메뉴번호
 					if (cell != null) {
-						Double doubleCell = new Double(cell.getNumericCellValue());
+						Double doubleCell = Double.valueOf(cell.getNumericCellValue());
 						vo.setMenuNo(Integer.parseInt("" + doubleCell.longValue()));
 					}
 					cell = row.getCell(1); //메뉴순서
 					if (cell != null) {
-						Double doubleCell = new Double(cell.getNumericCellValue());
+						Double doubleCell = Double.valueOf(cell.getNumericCellValue());
 						vo.setMenuOrdr(Integer.parseInt("" + doubleCell.longValue()));
 					}
 					cell = row.getCell(2); //메뉴명
@@ -479,7 +463,7 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 					}
 					cell = row.getCell(3); //상위메뉴번호
 					if (cell != null) {
-						Double doubleCell = new Double(cell.getNumericCellValue());
+						Double doubleCell = Double.valueOf(cell.getNumericCellValue());
 						vo.setUpperMenuId(Integer.parseInt("" + doubleCell.longValue()));
 					}
 					cell = row.getCell(4); //메뉴설명
@@ -507,11 +491,10 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 				success = true;
 				
 			}
-		} catch (Exception e) {
+		} catch (DataAccessException e) {
 			LOGGER.debug("{}", e);
-			
-			success = false;
 
+			success = false;
 		}
 		return success;
 	}
@@ -519,9 +502,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	/**
 	 * 메뉴정보 전체데이타 초기화
 	 * @return boolean
-	 * @exception Exception
 	 */
-	private boolean deleteAllMenuList() throws Exception {
+	private boolean deleteAllMenuList() {
 		return menuManageDAO.deleteAllMenuList();
 	}
 
@@ -529,9 +511,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 프로그램 정보를 등록
 	 * @param  vo ProgrmManageVO
 	 * @return boolean
-	 * @exception Exception
 	 */
-	private boolean insertProgrm(ProgrmManageVO vo) throws Exception {
+	private boolean insertProgrm(ProgrmManageVO vo) {
 		progrmManageDAO.insertProgrm(vo);
 		return true;
 	}
@@ -540,9 +521,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	 * 메뉴정보를 일괄 등록
 	 * @param  vo MenuManageVO
 	 * @return boolean
-	 * @exception Exception
 	 */
-	private boolean insertMenuManageBind(MenuManageVO vo) throws Exception {
+	private boolean insertMenuManageBind(MenuManageVO vo) {
 		menuManageDAO.insertMenuManage(vo);
 		return true;
 	}
@@ -550,9 +530,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	/**
 	 * 프로그램 정보 전체데이타 초기화
 	 * @return boolean
-	 * @exception Exception
 	 */
-	private boolean deleteAllProgrm() throws Exception {
+	private boolean deleteAllProgrm() {
 		progrmManageDAO.deleteAllProgrm();
 		return true;
 	}
@@ -560,9 +539,8 @@ public class EgovMenuManageServiceImpl extends EgovAbstractServiceImpl implement
 	/**
 	 * 프로그램변경내역 정보 전체데이타 초기화
 	 * @return boolean
-	 * @exception Exception
 	 */
-	private boolean deleteAllProgrmDtls() throws Exception {
+	private boolean deleteAllProgrmDtls() {
 		progrmManageDAO.deleteAllProgrmDtls();
 		return true;
 	}

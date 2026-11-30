@@ -1,25 +1,35 @@
 package egovframework.com.cmm;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.regex.Pattern;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.egovframe.rte.fdl.cmmn.exception.BaseRuntimeException;
 
 /**
  * 교차접속 스크립트 공격 취약성 방지(파라미터 문자열 교체)
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *  수정일          수정자      수정내용
- *  -----------   --------  ---------------------------
- *  2011.10.10    한성곤      최초 생성
- *	2017-02-07    이정은      시큐어코딩(ES) - 시큐어코딩 경로 조작 및 자원 삽입[CWE-22, CWE-23, CWE-95, CWE-99]
- *  2018.08.17    신용호      filePathBlackList 수정
- *  2018.10.10    신용호      . => \\.으로 수정
- *  2024.12.04    신용호      filePathBlackList() basePath 파라미터 추가
+ * 2011.10.10 한성곤 최초 생성 2017-02-07   이정은       시큐어코딩(ES) - 시큐어코딩 경로 조작 및 자원 삽입[CWE-22, CWE-23, CWE-95, CWE-99]
+ * 2018.08.17 신용호 filePathBlackList 수정
+ * 2018.10.10 신용호 . => \\.으로 수정
+ * 2024.12.04 신용호 filePathBlackList() basePath 파라미터 추가
+ * 2026.07.23 EricSeokgon 성능: 상수 정규식 반복 컴파일 제거 / 정확성: clearXSSMaximum %00 replacement NULL 및 fileInjectPathReplaceAll 경로 제거 결함 수정
  * </pre>
  */
 
 public class EgovWebUtil {
+
+	// 성능: 매 호출마다 Pattern.compile이 반복되지 않도록 정규식은 클래스 로딩 시 1회만 컴파일한다.
+	// (정규식 의미가 없는 문자 그대로의 치환은 String.replace 로 대체 — 패턴 컴파일 자체가 불필요)
+	private static final Pattern SPACE_PATTERN = Pattern.compile("\\p{Space}");
+	private static final Pattern IP_PATTERN = Pattern.compile("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}");
+
 	public static String clearXSSMinimum(String value) {
 		if (value == null || value.trim().equals("")) {
 			return "";
@@ -27,14 +37,14 @@ public class EgovWebUtil {
 
 		String returnValue = value;
 
-		returnValue = returnValue.replaceAll("&", "&amp;");
-		returnValue = returnValue.replaceAll("<", "&lt;");
-		returnValue = returnValue.replaceAll(">", "&gt;");
-		returnValue = returnValue.replaceAll("\"", "&#34;");
-		returnValue = returnValue.replaceAll("\'", "&#39;");
-		returnValue = returnValue.replaceAll("\\.", "&#46;");
-		returnValue = returnValue.replaceAll("%2E", "&#46;");
-		returnValue = returnValue.replaceAll("%2F", "&#47;");
+		returnValue = returnValue.replace("&", "&amp;");
+		returnValue = returnValue.replace("<", "&lt;");
+		returnValue = returnValue.replace(">", "&gt;");
+		returnValue = returnValue.replace("\"", "&#34;");
+		returnValue = returnValue.replace("\'", "&#39;");
+		returnValue = returnValue.replace(".", "&#46;");
+		returnValue = returnValue.replace("%2E", "&#46;");
+		returnValue = returnValue.replace("%2F", "&#47;");
 		return returnValue;
 	}
 
@@ -42,16 +52,15 @@ public class EgovWebUtil {
 		String returnValue = value;
 		returnValue = clearXSSMinimum(returnValue);
 
-		returnValue = returnValue.replaceAll("%00", null);
+		// 널 바이트(%00) 제거
+		returnValue = returnValue.replace("%00", "");
 
-		returnValue = returnValue.replaceAll("%", "&#37;");
+		returnValue = returnValue.replace("%", "&#37;");
 
-		// \\. => .
-
-		returnValue = returnValue.replaceAll("\\.\\./", ""); // ../
-		returnValue = returnValue.replaceAll("\\.\\.\\\\", ""); // ..\
-		returnValue = returnValue.replaceAll("\\./", ""); // ./
-		returnValue = returnValue.replaceAll("%2F", "");
+		returnValue = returnValue.replace("../", ""); // ../
+		returnValue = returnValue.replace("..\\", ""); // ..\
+		returnValue = returnValue.replace("./", ""); // ./
+		returnValue = returnValue.replace("%2F", "");
 
 		return returnValue;
 	}
@@ -62,11 +71,11 @@ public class EgovWebUtil {
 			return "";
 		}
 
-		returnValue = returnValue.replaceAll("\\.\\.", "");
+		returnValue = returnValue.replace("..", "");
 
 		return returnValue;
 	}
-	
+
 	/**
 	 * 파일경로 보안취약점 조치
 	 * # 주의사항
@@ -76,7 +85,6 @@ public class EgovWebUtil {
 	 *
 	 * @param value 파일명
 	 * @param basePath 기본 경로
-	 * @return
 	 */
 	public static String filePathBlackList(String value, String basePath) {
 		if ( basePath == null || "".equals(basePath) )
@@ -85,12 +93,9 @@ public class EgovWebUtil {
 			throw new SecurityException("base path does not allow Root.");
 		return filePathBlackList(basePath + value);
 	}
-
+	
 	/**
 	 * 행안부 보안취약점 점검 조치 방안.
-	 *
-	 * @param value
-	 * @return
 	 */
 	public static String filePathReplaceAll(String value) {
 		String returnValue = value;
@@ -98,10 +103,10 @@ public class EgovWebUtil {
 			return "";
 		}
 
-		returnValue = returnValue.replaceAll("/", "");
-		returnValue = returnValue.replaceAll("\\\\", "");
-		returnValue = returnValue.replaceAll("\\.\\.", ""); // ..
-		returnValue = returnValue.replaceAll("&", "");
+		returnValue = returnValue.replace("/", "");
+		returnValue = returnValue.replace("\\", ""); // \
+		returnValue = returnValue.replace("..", ""); // ..
+		returnValue = returnValue.replace("&", "");
 
 		return returnValue;
 	}
@@ -112,11 +117,11 @@ public class EgovWebUtil {
 			return "";
 		}
 
-		
-		returnValue = returnValue.replaceAll("/", "");
-		returnValue = returnValue.replaceAll("\\..", ""); // ..
-		returnValue = returnValue.replaceAll("\\\\", "");// \
-		returnValue = returnValue.replaceAll("&", "");
+		// 구분자(/,\)를 먼저 제거한 뒤 ".." 를 제거 (".\." → ".." 우회 방지)
+		returnValue = returnValue.replace("/", "");
+		returnValue = returnValue.replace("\\", ""); // \
+		returnValue = returnValue.replace("..", ""); // ..
+		returnValue = returnValue.replace("&", "");
 
 		return returnValue;
 	}
@@ -126,21 +131,36 @@ public class EgovWebUtil {
 	}
 
 	public static boolean isIPAddress(String str) {
-		Pattern ipPattern = Pattern.compile("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}");
-
-		return ipPattern.matcher(str).matches();
+		return IP_PATTERN.matcher(str).matches();
     }
 
 	public static String removeCRLF(String parameter) {
-		return parameter.replaceAll("\r", "").replaceAll("\n", "");
+		return parameter.replace("\r", "").replace("\n", "");
 	}
 
 	public static String removeSQLInjectionRisk(String parameter) {
-		return parameter.replaceAll("\\p{Space}", "").replaceAll("\\*", "").replaceAll("%", "").replaceAll(";", "").replaceAll("-", "").replaceAll("\\+", "").replaceAll(",", "");
+		return SPACE_PATTERN.matcher(parameter).replaceAll("").replace("*", "").replace("%", "").replace(";", "").replace("-", "").replace("+", "").replace(",", "");
 	}
 
 	public static String removeOSCmdRisk(String parameter) {
-		return parameter.replaceAll("\\p{Space}", "").replaceAll("\\*", "").replaceAll("\\|", "").replaceAll(";", "");
+		return SPACE_PATTERN.matcher(parameter).replaceAll("").replace("*", "").replace("|", "").replace(";", "");
+	}
+
+	/**
+	 * 세션 ID 의 SHA-256 해시(Base64URL). 파일 ID 토큰 등 클라이언트에 전달되는 값에
+	 * 세션 ID 원문이 포함되지 않도록 세션 바인딩 값으로 사용한다.
+	 */
+	public static String sessionFingerprint(HttpServletRequest request) {
+		return sessionFingerprint(request.getSession().getId());
+	}
+
+	public static String sessionFingerprint(String sessionId) {
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256").digest(sessionId.getBytes(StandardCharsets.UTF_8));
+			return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
+		} catch (NoSuchAlgorithmException e) {
+			throw new BaseRuntimeException(e);
+		}
 	}
 
 }
