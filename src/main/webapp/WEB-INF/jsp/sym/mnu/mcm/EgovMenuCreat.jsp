@@ -1,17 +1,4 @@
-<%--
-  Class Name : EgovMenuCreat.jsp
-  Description : 메뉴생성 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.03.10   이용       최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
-     2023.06.09   우시재 		NSR 보안조치 (권한코드 크로스사이트 스크립트 방지)
- 
-    author   : 공통서비스 개발팀 이용
-    since    : 2009.03.10
---%>
+<%-- EgovMenuCreat.jsp : 메뉴생성 화면 (2009.03.10 이용) --%>
 <%@ page contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>

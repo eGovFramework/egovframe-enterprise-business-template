@@ -25,20 +25,14 @@ import jakarta.validation.Valid;
 
 /**
  * 게시판 속성관리를 위한 컨트롤러  클래스
- * @author 공통 서비스 개발팀 한성곤
- * @since 2009.08.25
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
+ * 2009.08.25 한성곤 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
  *
- *   수정일      수정자          수정내용
- *  -------    --------    ---------------------------
- *  2009.08.25  한성곤          최초 생성
- *  2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *  </pre>
+ * @author 공통 서비스 개발팀 한성곤
+ * @since 2009.08.25
  */
 @Controller
 public class EgovBBSLoneMasterController {
@@ -54,10 +48,6 @@ public class EgovBBSLoneMasterController {
 
 	/**
 	 * 신규 게시판 마스터 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/addBoardMaster.do")
 	public String addBoardMaster(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, ModelMap model) {
@@ -83,11 +73,6 @@ public class EgovBBSLoneMasterController {
 
 	/**
 	 * 신규 게시판 마스터 정보를 등록한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param status
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/insertBoardMaster.do", method = RequestMethod.POST)
 	public String insertBoardMaster(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, @Valid @ModelAttribute("boardMaster") BoardMaster boardMaster, BindingResult bindingResult,
@@ -128,10 +113,6 @@ public class EgovBBSLoneMasterController {
 
 	/**
 	 * 게시판 마스터 목록을 조회한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/selectBoardMasterList.do")
 	public String selectBoardMasterList(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, ModelMap model) {
@@ -162,10 +143,6 @@ public class EgovBBSLoneMasterController {
 
 	/**
 	 * 게시판 마스터 상세내용을 조회한다.
-	 *
-	 * @param boardMasterVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/bbs/selectBoardMaster.do")
 	public String selectBoardMaster(@ModelAttribute("searchVO") BoardMasterVO searchVO, ModelMap model) {
@@ -180,11 +157,6 @@ public class EgovBBSLoneMasterController {
 
 	/**
 	 * 게시판 마스터 정보를 수정한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/updateBoardMaster.do", method = RequestMethod.POST)
 	public String updateBoardMaster(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, @Valid @ModelAttribute("boardMaster") BoardMaster boardMaster, BindingResult bindingResult,
@@ -211,11 +183,6 @@ public class EgovBBSLoneMasterController {
 
 	/**
 	 * 게시판 마스터 정보를 삭제한다.
-	 *
-	 * @param boardMasterVO
-	 * @param boardMaster
-	 * @param status
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/deleteBoardMaster.do", method = RequestMethod.POST)
 	public String deleteBoardMaster(@ModelAttribute("searchVO") BoardMasterVO boardMasterVO, @ModelAttribute("boardMaster") BoardMaster boardMaster, SessionStatus status) {

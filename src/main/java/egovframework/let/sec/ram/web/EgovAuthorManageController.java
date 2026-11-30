@@ -22,20 +22,14 @@ import jakarta.validation.Valid;
 
 /**
  * 권한관리에 관한 controller 클래스를 정의한다.
- * @author 공통서비스 개발팀 이문준
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.11  이문준          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.11 이문준 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이문준
+ * @since 2009.06.01
  */
 
 @Controller
@@ -54,7 +48,6 @@ public class EgovAuthorManageController {
 	/**
 	 * 권한 목록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
 	@GetMapping("/sec/ram/EgovAuthorListView.do")
 	public String selectAuthorListView() throws Exception {
@@ -65,7 +58,6 @@ public class EgovAuthorManageController {
 	 * 권한 목록을 조회한다
 	 * @param authorManageVO AuthorManageVO
 	 * @return String
-	 * @exception Exception
 	 */
 	@GetMapping(value = "/sec/ram/EgovAuthorList.do")
 	public String selectAuthorList(@ModelAttribute("authorManageVO") AuthorManageVO authorManageVO, Model model) throws Exception {
@@ -96,7 +88,6 @@ public class EgovAuthorManageController {
 	 * @param authorCode String
 	 * @param authorManageVO AuthorManageVO
 	 * @return String
-	 * @exception Exception
 	 */
 	@GetMapping(value = "/sec/ram/EgovAuthor.do")
 	public String selectAuthor(@RequestParam("authorCode") String authorCode, @ModelAttribute("authorManageVO") AuthorManageVO authorManageVO, Model model) throws Exception {
@@ -114,7 +105,6 @@ public class EgovAuthorManageController {
 	/**
 	 * 권한 등록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
 	@GetMapping("/sec/ram/EgovAuthorInsertView.do")
 	public String insertAuthorView(final AuthorManageVO authorManageVO, final Model model) throws Exception {
@@ -127,7 +117,6 @@ public class EgovAuthorManageController {
 	 * @param authorManage AuthorManage
 	 * @param bindingResult BindingResult
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/ram/EgovAuthorInsert.do")
 	public String insertAuthor(final AuthorManageVO authorManageVO,
@@ -153,7 +142,6 @@ public class EgovAuthorManageController {
 	 * @param authorManage AuthorManage
 	 * @param bindingResult BindingResult
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/ram/EgovAuthorUpdate.do")
 	public String updateAuthor(final AuthorManageVO authorManageVO,
@@ -181,7 +169,6 @@ public class EgovAuthorManageController {
 	 * 권한 세부정보를 삭제한다.
 	 * @param authorManage AuthorManage
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/ram/EgovAuthorDelete.do")
 	public String deleteAuthor(final AuthorManageVO authorManageVO,
@@ -205,7 +192,6 @@ public class EgovAuthorManageController {
 	 * @param authorCodes String
 	 * @param authorManage AuthorManage
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/ram/EgovAuthorListDelete.do")
 	public String deleteAuthorList(@RequestParam("authorCodes") String authorCodes, final AuthorManageVO authorManageVO,
@@ -233,7 +219,6 @@ public class EgovAuthorManageController {
 	/**
 	 * 권한제한 화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
 	@GetMapping("/sec/ram/accessDenied.do")
 	public String accessDenied() throws Exception {

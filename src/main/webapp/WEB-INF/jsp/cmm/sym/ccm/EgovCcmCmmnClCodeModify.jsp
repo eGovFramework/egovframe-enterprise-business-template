@@ -1,16 +1,4 @@
-<%--
-  Class Name : EgovCcmCmmnClCodeModify.jsp
-  Description : EgovCcmCmmnClCodeModify 화면
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2009.04.01   이중호              최초 생성
-     2011.08.31   JJY       경량환경 버전 생성
- 
-    author   : 공통서비스 개발팀 이중호
-    since    : 2009.04.01
---%>
+<%-- EgovCcmCmmnClCodeModify.jsp : EgovCcmCmmnClCodeModify 화면 (2009.04.01 이중호) --%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="ui" uri="http://egovframework.gov/ctl/ui"%>

@@ -26,6 +26,11 @@ import jakarta.servlet.http.HttpServletResponse;
  * 로그인 폼(id/password)을 Spring Security 폼 파라미터(username/password)로 변환하는 브리지 필터.
  * 비밀번호 검증은 Spring Security(DaoAuthenticationProvider + BCryptPasswordEncoder)가 수행하고,
  * 이 필터는 사용자 구분 접두어(USR) 부여와 로그인정책(IP 접속제한) 확인만 담당한다.
+ * <p>
+ * 로그인정책을 통과한 요청에만 {@link #VERIFIED_LOGIN_ATTRIBUTE} 요청 속성을 붙이고, Spring Security 폼 로그인 필터는
+ * 이 속성이 있는 요청만 인증한다({@link egovframework.com.cmm.EgovCsrfSecurityConfig}). 경로 표기를 바꿔
+ * (예: 퍼센트 인코딩 {@code /uat/uia/%61ctionLogin.do}) 이 필터를 건너뛴 요청은 인증되지 않는다.
+ * </p>
  */
 @Component("egovSpringSecurityLoginFilter")
 public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
@@ -35,6 +40,12 @@ public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
 
 	/** egov-security-config.properties 의 loginProcessUrl 과 동일해야 한다. */
 	private static final String LOGIN_PROCESS_PATH = "/uat/uia/actionLogin.do";
+
+	/**
+	 * 로그인정책을 통과한 요청에만 설정하는 요청 속성. 클라이언트가 지정할 수 없는 서버 측 값이다.
+	 * Spring Security 폼 로그인 필터의 인증 대상 매처가 이 속성을 확인한다.
+	 */
+	public static final String VERIFIED_LOGIN_ATTRIBUTE = EgovSpringSecurityLoginFilter.class.getName() + ".VERIFIED";
 
 	/** 로그인 대상 사용자 구분(업무사용자). jdbcUsersByUsernameQuery 의 접두어와 동일해야 한다. */
 	private static final String USER_SE = "USR";
@@ -74,7 +85,12 @@ public class EgovSpringSecurityLoginFilter extends OncePerRequestFilter {
 			return;
 		}
 
-		filterChain.doFilter(new LoginFormSpringSecurityParameterWrapper(request, USER_SE + id, password), response);
+		request.setAttribute(VERIFIED_LOGIN_ATTRIBUTE, Boolean.TRUE);
+		try {
+			filterChain.doFilter(new LoginFormSpringSecurityParameterWrapper(request, USER_SE + id, password), response);
+		} finally {
+			request.removeAttribute(VERIFIED_LOGIN_ATTRIBUTE);
+		}
 	}
 
 	private boolean isLoginPolicyAllowed(String emplyrId, String userIp) throws Exception {

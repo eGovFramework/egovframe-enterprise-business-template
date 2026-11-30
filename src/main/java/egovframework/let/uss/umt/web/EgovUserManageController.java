@@ -28,20 +28,14 @@ import jakarta.validation.Valid;
 
 /**
  * 업무사용자관련 요청을  비지니스 클래스로 전달하고 처리된결과를  해당   웹 화면으로 전달하는  Controller를 정의한다
- * @author 공통서비스 개발팀 조재영
- * @since 2009.04.10
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.10  조재영          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.04.10 조재영 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 조재영
+ * @since 2009.04.10
  */
 @Controller
 public class EgovUserManageController {
@@ -71,7 +65,6 @@ public class EgovUserManageController {
 	 * @param userSearchVO 검색조건정보
 	 * @param model 화면모델
 	 * @return cmm/uss/umt/EgovUserManage
-	 * @throws Exception
 	 */
 	@GetMapping(value = "/uss/umt/user/EgovUserManage.do")
 	public String selectUserList(@ModelAttribute("userSearchVO") UserDefaultVO userSearchVO, Model model,
@@ -121,7 +114,6 @@ public class EgovUserManageController {
 	 * @param userManageVO 사용자초기화정보
 	 * @param model 화면모델
 	 * @return cmm/uss/umt/EgovUserInsert
-	 * @throws Exception
 	 */
 	@GetMapping("/uss/umt/user/EgovUserInsertView.do")
 	public String insertUserView(@ModelAttribute("userSearchVO") UserDefaultVO userSearchVO, @ModelAttribute("userManageVO") UserManageVO userManageVO, Model model)
@@ -169,7 +161,6 @@ public class EgovUserManageController {
 	 * @param bindingResult 입력값검증용 bindingResult
 	 * @param model 화면모델
 	 * @return forward:/uss/umt/user/EgovUserManage.do
-	 * @throws Exception
 	 */
 	@PostMapping("/uss/umt/user/EgovUserInsert.do")
 	public String insertUser(@Valid @ModelAttribute("userManageVO") UserManageVO userManageVO, BindingResult bindingResult, Model model,
@@ -242,7 +233,6 @@ public class EgovUserManageController {
 	 * @param userSearchVO 검색조건
 	 * @param model 화면모델
 	 * @return cmm/uss/umt/EgovUserSelectUpdt
-	 * @throws Exception
 	 */
 	@GetMapping("/uss/umt/user/EgovUserSelectUpdtView.do")
 	public String updateUserView(@RequestParam("selectedId") String uniqId, @ModelAttribute("searchVO") UserDefaultVO userSearchVO, Model model) throws Exception {
@@ -296,7 +286,6 @@ public class EgovUserManageController {
 	 * @param bindingResult 입력값검증용 bindingResult
 	 * @param model 화면모델
 	 * @return forward:/uss/umt/user/EgovUserManage.do
-	 * @throws Exception
 	 */
 	@PostMapping("/uss/umt/user/EgovUserSelectUpdt.do")
 	public String updateUser(@Valid @ModelAttribute("userManageVO") UserManageVO userManageVO, BindingResult bindingResult, Model model,
@@ -362,7 +351,6 @@ public class EgovUserManageController {
 	 * @param userSearchVO 검색조건
 	 * @param model 화면모델
 	 * @return forward:/uss/umt/user/EgovUserManage.do
-	 * @throws Exception
 	 */
 	@PostMapping("/uss/umt/user/EgovUserDelete.do")
 	public String deleteUser(@RequestParam("checkedIdForDel") String checkedIdForDel, @ModelAttribute("searchVO") UserDefaultVO userSearchVO, Model model,
@@ -396,7 +384,6 @@ public class EgovUserManageController {
 	 * 입력한 사용자아이디의 중복확인화면 이동
 	 * @param model 화면모델
 	 * @return cmm/uss/umt/EgovIdDplctCnfirm
-	 * @throws Exception
 	 */
 	@GetMapping(value = "/uss/umt/cmm/EgovIdDplctCnfirmView.do")
 	public String checkIdDplct(Model model) throws Exception {
@@ -418,7 +405,6 @@ public class EgovUserManageController {
 	 * @param commandMap 파라메터전달용 commandMap
 	 * @param model 화면모델
 	 * @return cmm/uss/umt/EgovIdDplctCnfirm
-	 * @throws Exception
 	 */
 	@GetMapping(value = "/uss/umt/cmm/EgovIdDplctCnfirm.do")
 	public String checkIdDplct(@RequestParam Map<String, Object> commandMap, Model model) throws Exception {
@@ -449,7 +435,6 @@ public class EgovUserManageController {
 	 * @param userSearchVO 검색조 건
 	 * @param userManageVO 사용자수정정보(비밀번호)
 	 * @return cmm/uss/umt/EgovUserPasswordUpdt
-	 * @throws Exception
 	 */
 	@PostMapping(value = "/uss/umt/user/EgovUserPasswordUpdt.do")
 	public String updatePassword(Model model, @RequestParam Map<String, Object> commandMap, @ModelAttribute("searchVO") UserDefaultVO userSearchVO,
@@ -536,7 +521,6 @@ public class EgovUserManageController {
 	 * @param userSearchVO 검색조건
 	 * @param userManageVO 사용자수정정보(비밀번호)
 	 * @return cmm/uss/umt/EgovUserPasswordUpdt
-	 * @throws Exception
 	 */
 	@GetMapping(value = "/uss/umt/user/EgovUserPasswordUpdtView.do")
 	public String updatePasswordView(Model model, @RequestParam Map<String, Object> commandMap, @ModelAttribute("searchVO") UserDefaultVO userSearchVO,

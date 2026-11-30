@@ -29,20 +29,14 @@ import jakarta.validation.Valid;
 
 /**
  * 프로그램목록 관리및 변경을 처리하는 비즈니스 구현 클래스
- * @author 개발환경 개발팀 이용
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  이  용          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.20 이 용          최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 개발환경 개발팀 이용
+ * @since 2009.06.01
  */
 
 @Controller
@@ -64,7 +58,6 @@ public class EgovProgrmManageController {
 	 * 프로그램목록을 상세화면 호출 및 상세조회한다.
 	 * @param tmp_progrmNm  String
 	 * @return 출력페이지정보 "sym/prm/EgovProgramListDetailSelectUpdt"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramListDetailSelect.do")
 	public String selectProgrm(@RequestParam("tmp_progrmNm") String tmp_progrmNm, @ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {
@@ -86,7 +79,6 @@ public class EgovProgrmManageController {
 	 * 프로그램목록 리스트조회한다.
 	 * @param searchVO ComDefaultVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramListManage"
-	 * @exception Exception
 	 */
 	@GetMapping(value = "/sym/prm/EgovProgramListManageSelect.do")
 	public String selectProgrmList(@ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {
@@ -126,7 +118,6 @@ public class EgovProgrmManageController {
 	 * 프로그램목록 멀티 삭제한다.
 	 * @param checkedProgrmFileNmForDel String
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramListManageSelect.do"
-	 * @exception Exception
 	 */
 	@PostMapping("/sym/prm/EgovProgrmManageListDelete.do")
 	public String deleteProgrmManageList(@RequestParam("checkedProgrmFileNmForDel") String checkedProgrmFileNmForDel,
@@ -162,7 +153,6 @@ public class EgovProgrmManageController {
 	/**
 	 * 프로그램목록 등록화면 이동 (GET)
 	 * @return 출력페이지정보 "sym/prm/EgovProgramListRegist"
-	 * @exception Exception
 	 */
 	@GetMapping(value = "/sym/prm/EgovProgramListRegist.do")
 	public String insertProgrmListView(@ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {
@@ -180,7 +170,6 @@ public class EgovProgrmManageController {
 	 * 프로그램목록을 등록한다 (POST)
 	 * @param progrmManageVO ProgrmManageVO
 	 * @return 출력페이지정보 등록처리시 "redirect:/sym/prm/EgovProgramListManageSelect.do"
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sym/prm/EgovProgramListRegist.do")
 	public String insertProgrmList(@ModelAttribute("searchVO") ComDefaultVO searchVO,
@@ -214,7 +203,6 @@ public class EgovProgrmManageController {
 	 * 프로그램목록을 수정 한다.
 	 * @param progrmManageVO ProgrmManageVO
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramListManageSelect.do"
-	 * @exception Exception
 	 */
 	/*프로그램목록수정*/
 	@PostMapping(value = "/sym/prm/EgovProgramListDetailSelectUpdt.do")
@@ -255,7 +243,6 @@ public class EgovProgrmManageController {
 	 * 프로그램목록을 삭제 한다.
 	 * @param progrmManageVO ProgrmManageVO
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramListManageSelect.do"
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sym/prm/EgovProgramListManageDelete.do")
 	public String deleteProgrmList(@ModelAttribute("searchVO") ComDefaultVO searchVO,
@@ -288,7 +275,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경요청목록 조회한다.
 	 * @param searchVO ComDefaultVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramChangeRequst"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangeRequstSelect.do")
 	public String selectProgrmChangeRequstList(@ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {
@@ -326,7 +312,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경요청목록을 상세조회한다.
 	 * @param progrmManageDtlVO ProgrmManageDtlVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramChangRequstDetailSelectUpdt"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstDetailSelect.do")
 	public String selectProgrmChangeRequst(@ModelAttribute("progrmManageDtlVO") ProgrmManageDtlVO progrmManageDtlVO, Model model) throws Exception {
@@ -353,7 +338,6 @@ public class EgovProgrmManageController {
 	 * @param commandMap        Map
 	 * @return 출력페이지정보 등록화면 호출시 "sym/prm/EgovProgramChangRequstStre",
 	 *         출력페이지정보 등록처리시 "forward:/sym/prm/EgovProgramChangeRequstSelect.do"
-	 * @exception Exception
 	 */
 	/*프로그램변경요청등록*/
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstStre.do", method = RequestMethod.POST)
@@ -401,7 +385,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경 요청을 수정 한다.
 	 * @param progrmManageDtlVO  ProgrmManageDtlVO
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramChangeRequstSelect.do"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstDetailSelectUpdt.do", method = RequestMethod.POST)
 	public String updateProgrmChangeRequst(@Valid @ModelAttribute("progrmManageDtlVO") ProgrmManageDtlVO progrmManageDtlVO, BindingResult bindingResult, Model model) throws Exception {
@@ -444,7 +427,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경 요청을 삭제 한다.
 	 * @param progrmManageDtlVO  ProgrmManageDtlVO
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramChangeRequstSelect.do"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstDelete.do", method = RequestMethod.POST)
 	public String deleteProgrmChangeRequst(@ModelAttribute("progrmManageDtlVO") ProgrmManageDtlVO progrmManageDtlVO, Model model) throws Exception {
@@ -472,7 +454,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경 요청에 대한 처리 사항을 조회한다.
 	 * @param searchVO ComDefaultVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramChangeRequstProcess"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangeRequstProcessListSelect.do")
 	public String selectProgrmChangeRequstProcessList(@ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {
@@ -510,7 +491,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경 요청에 대한 처리 사항을 상세조회한다.
 	 * @param progrmManageDtlVO ProgrmManageDtlVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramChangRequstProcessDetailSelectUpdt"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstProcessDetailSelect.do")
 	public String selectProgrmChangRequstProcess(@ModelAttribute("progrmManageDtlVO") ProgrmManageDtlVO progrmManageDtlVO, Model model) throws Exception {
@@ -539,7 +519,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경요청처리 내용을 수정 한다.
 	 * @param progrmManageDtlVO ProgrmManageDtlVO
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramChangeRequstProcessListSelect.do"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstProcessDetailSelectUpdt.do", method = RequestMethod.POST)
 	public String updateProgrmChangRequstProcess(@Valid @ModelAttribute("progrmManageDtlVO") ProgrmManageDtlVO progrmManageDtlVO, BindingResult bindingResult, Model model)
@@ -582,7 +561,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경요청처리를 삭제 한다.
 	 * @param progrmManageDtlVO  ProgrmManageDtlVO
 	 * @return 출력페이지정보 "forward:/sym/prm/EgovProgramChangeRequstProcessListSelect.do"
-	 * @exception Exception
 	 */
 	/*프로그램변경요청처리 삭제*/
 	@RequestMapping(value = "/sym/prm/EgovProgramChangRequstProcessDelete.do", method = RequestMethod.POST)
@@ -602,7 +580,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경이력리스트를 조회한다.
 	 * @param searchVO ComDefaultVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramChgHst"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChgHstListSelect.do")
 	public String selectProgrmChgHstList(@ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {
@@ -641,7 +618,6 @@ public class EgovProgrmManageController {
 	 * 프로그램변경이력을 상세조회한다.
 	 * @param progrmManageDtlVO ProgrmManageDtlVO
 	 * @return 출력페이지정보 "sym/prm/EgovProgramChgHstDetail"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramChgHstListDetailSelect.do")
 	public String selectProgramChgHstListDetail(@ModelAttribute("progrmManageDtlVO") ProgrmManageDtlVO progrmManageDtlVO, Model model) throws Exception {
@@ -665,7 +641,6 @@ public class EgovProgrmManageController {
 	 * 프로그램파일명을 조회한다.
 	 * @param searchVO ComDefaultVO
 	 * @return 출력페이지정보 "sym/prm/EgovFileNmSearch"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/prm/EgovProgramListSearch.do")
 	public String selectProgrmListSearch(@ModelAttribute("searchVO") ComDefaultVO searchVO, Model model) throws Exception {

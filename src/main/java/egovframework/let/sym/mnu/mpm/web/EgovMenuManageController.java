@@ -35,22 +35,16 @@ import jakarta.validation.Valid;
 
 /**
  * 메뉴목록 관리및 메뉴생성, 사이트맵 생성을 처리하는 비즈니스 구현 클래스
- * 
+ *
+ * <pre>
+ * 2009.03.20 이 용          최초 생성
+ * 2011.07.01 서준식 메뉴정보 삭제시 참조되고 있는 하위 메뉴가 있는지 체크하는 로직 추가
+ * 2011.07.27 서준식 deleteMenuManageList() 메서드에서 메뉴 멀티 삭제 버그 수정
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 개발환경 개발팀 이용
  * @since 2009.06.01
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.20  이  용          최초 생성
- *	 2011.07.01	 서준식	   메뉴정보 삭제시 참조되고 있는 하위 메뉴가 있는지 체크하는 로직 추가
- *	 2011.07.27	 서준식	   deleteMenuManageList() 메서드에서 메뉴 멀티 삭제 버그 수정
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *      </pre>
  */
 @Controller
 public class EgovMenuManageController {
@@ -78,7 +72,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param req_menuNo String
 	 * @return 출력페이지정보 "sym/mnu/mpm/EgovMenuDetailSelectUpdt"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/mnu/mpm/EgovMenuManageListDetailSelect.do")
 	public String selectMenuManage(@RequestParam("req_menuNo") String req_menuNo,
@@ -104,7 +97,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param searchVO ComDefaultVO
 	 * @return 출력페이지정보 "sym/mnu/mpm/EgovMenuManage"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/mnu/mpm/EgovMenuManageSelect.do")
 	public String selectMenuManageList(@ModelAttribute("searchVO") ComDefaultVO searchVO, ModelMap model)
@@ -144,7 +136,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param checkedMenuNoForDel String
 	 * @return 출력페이지정보 "forward:/sym/mnu/mpm/EgovMenuManageSelect.do"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/mnu/mpm/EgovMenuManageListDelete.do", method = RequestMethod.POST)
 	public String deleteMenuManageList(@RequestParam("checkedMenuNoForDel") String checkedMenuNoForDel,
@@ -187,7 +178,6 @@ public class EgovMenuManageController {
 	 * 메뉴정보 등록화면으로 이동 (GET)
 	 * 
 	 * @return 출력페이지정보 "sym/mnu/mpm/EgovMenuRegist"
-	 * @exception Exception
 	 */
 	@GetMapping(value = "/sym/mnu/mpm/EgovMenuRegistInsert.do")
 	public String insertMenuManageView(ModelMap model) throws Exception {
@@ -207,7 +197,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param menuManageVO MenuManageVO
 	 * @return 출력페이지정보 등록처리시 "forward:/sym/mnu/mpm/EgovMenuManageSelect.do"
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sym/mnu/mpm/EgovMenuRegistInsert.do")
 	public String insertMenuManage(@Valid @ModelAttribute("menuManageVO") MenuManageVO menuManageVO,
@@ -254,7 +243,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param menuManageVO MenuManageVO
 	 * @return 출력페이지정보 "forward:/sym/mnu/mpm/EgovMenuManageSelect.do"
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sym/mnu/mpm/EgovMenuDetailSelectUpdt.do")
 	public String updateMenuManage(@Valid @ModelAttribute("menuManageVO") MenuManageVO menuManageVO,
@@ -300,7 +288,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param menuManageVO MenuManageVO
 	 * @return 출력페이지정보 "forward:/sym/mnu/mpm/EgovMenuManageSelect.do"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/mnu/mpm/EgovMenuManageDelete.do", method = RequestMethod.POST)
 	public String deleteMenuManage(@ModelAttribute("menuManageVO") MenuManageVO menuManageVO, ModelMap model)
@@ -338,7 +325,6 @@ public class EgovMenuManageController {
 	 * 
 	 * @param menuManageVO MenuManageVO
 	 * @return 출력페이지정보 "sym/mnu/mpm/EgovMenuBndeRegist"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/mnu/mpm/EgovMenuBndeAllDelete.do")
 	public String menuBndeAllDelete(@ModelAttribute("menuManageVO") MenuManageVO menuManageVO, ModelMap model)
@@ -368,7 +354,6 @@ public class EgovMenuManageController {
 	 * @param menuManageVO MenuManageVO
 	 * @param request      HttpServletRequest
 	 * @return 출력페이지정보 "sym/mnu/mpm/EgovMenuBndeRegist"
-	 * @exception Exception
 	 */
 	@RequestMapping(value = "/sym/mnu/mpm/EgovMenuBndeRegist.do")
 	public String menuBndeRegist(@RequestParam Map<String, Object> commandMap, final HttpServletRequest request,

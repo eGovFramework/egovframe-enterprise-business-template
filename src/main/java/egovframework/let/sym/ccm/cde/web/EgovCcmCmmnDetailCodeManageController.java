@@ -31,24 +31,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 /**
- *
  * 공통상세코드에 관한 요청을 받아 서비스 클래스로 요청을 전달하고 서비스클래스에서 처리한 결과를 웹 화면으로 전달을 위한
  * Controller를 정의한다
- * 
+ *
+ * <pre>
+ * 2009.04.01 이중호 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
+ * </pre>
+ *
  * @author 공통서비스 개발팀 이중호
  * @since 2009.04.01
- * @version 1.0
- * @see
- *
- *      <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  이중호          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
- *      </pre>
  */
 @Controller
 public class EgovCcmCmmnDetailCodeManageController {
@@ -69,11 +61,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드를 삭제한다.
 	 * 
-	 * @param loginVO
-	 * @param cmmnDetailCode
-	 * @param model
 	 * @return "forward:/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeRemove.do", method = RequestMethod.POST)
 	public String deleteCmmnDetailCode(@ModelAttribute("loginVO") LoginVO loginVO, CmmnDetailCode cmmnDetailCode,
@@ -91,11 +79,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드 등록 화면으로 이동 (GET)
 	 * 
-	 * @param loginVO
-	 * @param cmmnCode
-	 * @param model
 	 * @return "/cmm/sym/ccm/EgovCcmCmmnDetailCodeRegist"
-	 * @throws Exception
 	 */
 	@GetMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeRegist.do")
 	public String insertCmmnDetailCodeView(@ModelAttribute("loginVO") LoginVO loginVO,
@@ -153,13 +137,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드를 등록한다 (POST)
 	 * 
-	 * @param loginVO
-	 * @param cmmnDetailCode
-	 * @param cmmnCode
-	 * @param bindingResult
-	 * @param model
 	 * @return "/cmm/sym/ccm/EgovCcmCmmnDetailCodeRegist"
-	 * @throws Exception
 	 */
 	@PostMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeRegist.do")
 	public String insertCmmnDetailCode(@ModelAttribute("loginVO") LoginVO loginVO,
@@ -231,11 +209,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드 상세항목을 조회한다.
 	 * 
-	 * @param loginVO
-	 * @param cmmnDetailCode
-	 * @param model
 	 * @return "cmm/sym/ccm/EgovCcmCmmnDetailCodeDetail"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeDetail.do")
 	public String selectCmmnDetailCodeDetail(@ModelAttribute("loginVO") LoginVO loginVO, CmmnDetailCode cmmnDetailCode,
@@ -251,11 +225,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드 목록을 조회한다.
 	 * 
-	 * @param loginVO
-	 * @param searchVO
-	 * @param model
 	 * @return "/cmm/sym/ccm/EgovCcmCmmnDetailCodeList"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do")
 	public String selectCmmnDetailCodeList(@ModelAttribute("loginVO") LoginVO loginVO,
@@ -286,11 +256,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드 수정 화면으로 이동 (GET)
 	 *
-	 * @param loginVO
-	 * @param cmmnDetailCode
-	 * @param model
 	 * @return "/cmm/sym/ccm/EgovCcmCmmnDetailCodeModify"
-	 * @throws Exception
 	 */
 	@GetMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeModify.do")
 	public String updateCmmnDetailCodeView(@ModelAttribute("loginVO") LoginVO loginVO,
@@ -309,12 +275,7 @@ public class EgovCcmCmmnDetailCodeManageController {
 	/**
 	 * 공통상세코드를 수정한다 (POST)
 	 *
-	 * @param loginVO
-	 * @param cmmnDetailCode
-	 * @param bindingResult
-	 * @param model
 	 * @return "forward:/sym/ccm/cde/EgovCcmCmmnDetailCodeList.do"
-	 * @throws Exception
 	 */
 	@PostMapping(value = "/sym/ccm/cde/EgovCcmCmmnDetailCodeModify.do")
 	public String updateCmmnDetailCode(@ModelAttribute("loginVO") LoginVO loginVO,

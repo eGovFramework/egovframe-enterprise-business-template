@@ -216,7 +216,7 @@ HSQL 외 DB를 사용할 때는 `Globals.Hsql.AutoInit = false`(또는 `GLOBALS_
 
 | 항목 | 내용 |
 | :--- | :--- |
-| 로그인 처리 | `POST /uat/uia/actionLogin.do` → `EgovSpringSecurityLoginFilter`(아이디 변환·IP 접속제한 확인) → Spring Security `DaoAuthenticationProvider` |
+| 로그인 처리 | `POST /uat/uia/actionLogin.do` → `EgovSpringSecurityLoginFilter`(아이디 변환·IP 접속제한 확인) → Spring Security `DaoAuthenticationProvider`. 폼 로그인 필터는 이 필터가 확인한 요청만 인증(`EgovCsrfSecurityConfig`) |
 | 비밀번호 | `hash = bcrypt` : `BCryptPasswordEncoder` 로 검증·저장 (사용자 등록·비밀번호 변경 포함) |
 | 사용자 조회 | `jdbcUsersByUsernameQuery` : `LETTNEMPLYRINFO`, 상태코드(`EMPLYR_STTUS_CODE`)가 `P` 인 사용자만 로그인 가능 |
 | URL 권한 | DB(`LETTNROLEINFO`, `LETTNAUTHORROLERELATE`)의 URL 패턴별 권한, 롤 계층(`LETTNROLES_HIERARCHY`) |
@@ -251,10 +251,22 @@ BCrypt 해시로 재설정한 뒤 각 사용자의 비밀번호를 재발급합�
 UPDATE LETTNEMPLYRINFO SET PASSWORD = '$2a$10$JEbqG.PdtzDnd6uaky5VQ.CiohYEnOMFyFBKcFGDgR4tFd9UcqC5e' WHERE EMPLYR_ID = 'admin';
 ```
 
+### 세션·첨부파일 보안
+
+| 항목 | 내용 |
+| :--- | :--- |
+| 세션 | 타임아웃 30분, 세션 쿠키 `HttpOnly`·`Secure` (`web.xml`). **HTTPS 또는 `localhost`** 접속에서만 로그인이 유지됩니다 |
+| 업로드 | `EgovMultipartResolver` 가 확장자 화이트리스트(`Globals.fileUpload.Extensions`)·파일 개수(`Globals.fileUpload.maxFileCount`, 10)·크기를 검증. 화이트리스트가 비어 있으면 업로드를 모두 거부 |
+| 파일 ID 토큰 | 첨부파일 ID 는 세션 지문(세션 ID 의 SHA-256, `EgovWebUtil.sessionFingerprint`)과 함께 암호화해 화면에 내려주며, 발급한 세션에서만 유효 |
+| 다운로드 | `POST /cmm/fms/FileDown.do` 만 허용(GET 은 405). 화면은 CSRF 토큰을 넣은 폼을 숨은 iframe 으로 전송. 파일이 없으면 404 |
+| 삭제 | 현재 세션에 발급된 토큰만 허용. 관리자 또는 본인 게시물의 첨부파일만 삭제 가능(`EgovFileAuthServiceImpl`). 그 외에는 "접근 권한 없음" 화면 |
+
+> 사내망 IP 등 HTTP 로 시험할 경우 `web.xml` 의 `<secure>` 를 임시로 `false` 로 바꿉니다(운영 금지).
+
 ### 운영 배포 전 확인 사항
 
 - 기본 계정(`admin`, `user1`, `user2`)의 비밀번호 `1` 을 변경합니다(신규·변경 비밀번호는 8~20자).
-- HTTPS 로 서비스하고 `web.xml` 의 세션 쿠키 `<secure>` 를 `true` 로 변경합니다.
+- HTTPS 로 서비스합니다(세션 쿠키 `<secure>true</secure>` 가 기본값이므로 HTTP 로는 로그인이 유지되지 않습니다).
 - `globals.properties` 의 `Globals.File.algorithmKey`(첨부파일 ID 암호화 키, 환경변수 `GLOBALS_FILE_ALGORITHMKEY`)와 `egov-crypto-config.properties` 의 `algorithmKey` 기본값(`egovframe`)을 변경합니다.
 - `log4j2.xml` 의 `egovframework`·`org.egovframe` DEBUG 로그와 `jdbc.sqltiming` SQL 로그 레벨을 운영에 맞게 낮춥니다.
 - 화면에 포함된 jQuery 1.11.2 는 알려진 XSS 취약점(CVE-2019-11358, CVE-2020-11022 등)이 있으므로 업무 개발 시 최신 버전으로 교체를 검토합니다.
@@ -318,7 +330,7 @@ docker compose -f docker-compose.yml -f docker-compose.mysql.yml up -d --build
 mvn test
 ```
 
-`src/test` 에는 매퍼 SQL 구문·DB별 변형 검증, 멀티파트 설정, 스케줄링, 유틸리티, 컨트롤러 단위 테스트가 있습니다.
+`src/test` 에는 매퍼 SQL 구문·DB별 변형 검증, 멀티파트 설정(리졸버 배선·파일 개수 제한), 로그인·로그아웃 통합 테스트, 스케줄링, 유틸리티, 컨트롤러 단위 테스트가 있습니다.
 
 - DB 연결이 필요한 `*InsertBBSMast*InfTest` 는 기본 빌드에서 제외됩니다.
 - `EgovLoginControllerSeleniumIT` 는 실행 중인 서버와 Chrome 이 필요한 통합 테스트로, `mvn test` 에는 포함되지 않고

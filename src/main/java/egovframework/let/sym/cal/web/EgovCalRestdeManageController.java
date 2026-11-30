@@ -25,22 +25,15 @@ import egovframework.let.sym.cal.service.RestdeVO;
 import jakarta.annotation.Resource;
 
 /**
- * 
  * 공휴일에 관한 요청을 받아 서비스 클래스로 요청을 전달하고 서비스클래스에서 처리한 결과를 웹 화면으로 전달을 위한 Controller를 정의한다
- * @author 공통서비스 개발팀 이중호
- * @since 2009.04.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.04.01  이중호          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.04.01 이중호 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이중호
+ * @since 2009.04.01
  */
 @Controller
 public class EgovCalRestdeManageController {
@@ -59,9 +52,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 달력 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cmm/callCalPopup.do")
 	public String callCalendar(ModelMap model) throws Exception {
@@ -70,9 +61,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 달력을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cmm/callCal.do")
 	public String callCal(Restde restde, ModelMap model) throws Exception {
@@ -161,9 +150,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 일반달력 팝업 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalPopup"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovNormalCalPopup.do")
 	public String callNormalCalPopup(ModelMap model) throws Exception {
@@ -172,10 +159,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 일반달력 팝업 정보를 조회한다.
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovselectNormalCalendar.do")
 	public String selectNormalRestdePopup(Restde restde, ModelMap model) throws Exception {
@@ -277,9 +261,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 행정달력 팝업 메인창을 호출한다.
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministCalPopup"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovAdministCalPopup.do")
 	public String callAdministCalPopup(ModelMap model) throws Exception {
@@ -288,10 +270,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 행정달력 팝업 정보를 조회한다.
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cmm/EgovselectAdministCalendar.do")
 	public String selectAdministRestdePopup(Restde restde, ModelMap model) throws Exception {
@@ -338,10 +317,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 일반달력 일간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalDayCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalDayCalendar.do")
 	public String selectNormalDayCalendar(Restde restde, ModelMap model) throws Exception {
@@ -403,10 +379,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 일반달력 주간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalWeekCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalWeekCalendar.do")
 	public String selectNormalWeekCalendar(Restde restde, ModelMap model) throws Exception {
@@ -548,10 +521,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 일반달력 월간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalMonthCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalMonthCalendar.do")
 	public String selectNormalMonthCalendar(Restde restde, ModelMap model) throws Exception {
@@ -599,10 +569,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 일반달력 연간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovNormalYearCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovNormalYearCalendar.do")
 	public String selectNormalYearCalendar(Restde restde, ModelMap model) throws Exception {
@@ -752,10 +719,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 행정달력 일간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministDayCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministDayCalendar.do")
 	public String selectAdministDayCalendar(Restde restde, ModelMap model) throws Exception {
@@ -817,10 +781,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 행정달력 주간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministWeekCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministWeekCalendar.do")
 	public String selectAdministWeekCalendar(Restde restde, ModelMap model) throws Exception {
@@ -962,10 +923,7 @@ public class EgovCalRestdeManageController {
 	
 	/**
 	 * 행정달력 월간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministMonthCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministMonthCalendar.do")
 	public String selectAdministMonthCalendar(Restde restde, ModelMap model) throws Exception {
@@ -1014,10 +972,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 행정달력 연간
-	 * @param restde
-	 * @param model
 	 * @return "/cmm/sym/cal/EgovAdministYearCalendar"
-	 * @throws Exception
 	 */
 	@RequestMapping(value = "/sym/cal/EgovAdministYearCalendar.do")
 	public String selectAdministYearCalendar(Restde restde, ModelMap model) throws Exception {
@@ -1168,11 +1123,7 @@ public class EgovCalRestdeManageController {
 
 	/**
 	 * 휴일을 삭제한다.
-	 * @param loginVO
-	 * @param restde
-	 * @param model
 	 * @return "forward:/sym/cal/EgovRestdeList.do"
-	 * @throws Exception
 	 */
     @RequestMapping(value="/sym/cal/EgovRestdeRemove.do", method = RequestMethod.POST)
 	public String deleteRestde(@ModelAttribute("loginVO") LoginVO loginVO, Restde restde, ModelMap model) throws Exception {
@@ -1184,11 +1135,7 @@ public class EgovCalRestdeManageController {
 
     /**
      * 휴일 세부내역을 조회한다.
-     * @param loginVO
-     * @param restde
-     * @param model
      * @return "/cmm/sym/cal/EgovRestdeDetail"
-     * @throws Exception
      */
 	@RequestMapping(value="/sym/cal/EgovRestdeDetail.do")
 	public String selectRestdeDetail(@ModelAttribute("loginVO") LoginVO loginVO, Restde restde, ModelMap model) throws Exception {
@@ -1200,11 +1147,7 @@ public class EgovCalRestdeManageController {
 
     /**
 	 * 휴일 리스트를 조회한다.
-     * @param loginVO
-     * @param searchVO
-     * @param model
      * @return "/cmm/sym/cal/EgovRestdeList"
-     * @throws Exception
      */
     @RequestMapping(value="/sym/cal/EgovRestdeList.do")
 	public String selectRestdeList(@ModelAttribute("loginVO") LoginVO loginVO, @ModelAttribute("searchVO") RestdeVO searchVO, ModelMap model) throws Exception {
@@ -1233,13 +1176,7 @@ public class EgovCalRestdeManageController {
 
     /**
 	 * 휴일을 수정한다.
-     * @param loginVO
-     * @param restde
-     * @param bindingResult
-     * @param commandMap
-     * @param model
      * @return "/cmm/sym/cal/EgovRestdeModify"
-     * @throws Exception
      */
     @RequestMapping(value="/sym/cal/EgovRestdeModify.do", method = RequestMethod.POST)
 	public String updateRestde (@ModelAttribute("loginVO") LoginVO loginVO
