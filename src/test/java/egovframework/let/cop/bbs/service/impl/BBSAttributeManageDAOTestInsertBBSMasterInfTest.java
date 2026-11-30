@@ -50,9 +50,6 @@ class BBSAttributeManageDAOTestInsertBBSMasterInfTest extends EgovTestAbstractSp
 
 	/**
 	 * 신규 게시판 속성정보를 등록한다.
-	 * 
-	 * @throws BaseRuntimeException
-	 * @throws Exception
 	 */
 	@Test
 	void test() throws BaseRuntimeException, Exception {

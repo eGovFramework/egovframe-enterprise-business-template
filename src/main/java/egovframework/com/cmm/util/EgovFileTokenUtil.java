@@ -61,9 +61,4 @@ public final class EgovFileTokenUtil {
 		}
 		return new DecodedFileToken(decodedString, false);
 	}
-
-	public static DecodedFileToken decodeAndValidateSession(String encryptedToken, String currentSessionId,
-			EgovCryptoService cryptoService, String algorithmKey) {
-		return decodeFileToken(encryptedToken, currentSessionId, cryptoService, algorithmKey, true);
-	}
 }

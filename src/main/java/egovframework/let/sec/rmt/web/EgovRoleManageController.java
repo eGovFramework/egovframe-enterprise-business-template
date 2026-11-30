@@ -29,20 +29,14 @@ import jakarta.validation.Valid;
 
 /**
  * 롤관리에 관한 controller 클래스를 정의한다.
- * @author 공통서비스 개발팀 이문준
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.11  이문준          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.11 이문준 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이문준
+ * @since 2009.06.01
  */
 
 @Controller
@@ -71,7 +65,6 @@ public class EgovRoleManageController {
     /**
 	 * 롤 목록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping("/sec/rmt/EgovRoleListView.do")
     public String selectRoleListView()
@@ -83,7 +76,6 @@ public class EgovRoleManageController {
 	 * 등록된 롤 정보 목록 조회
 	 * @param roleManageVO RoleManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value = "/sec/rmt/EgovRoleList.do")
 	public String selectRoleList(@ModelAttribute("roleManageVO") RoleManageVO roleManageVO, Model model)
@@ -116,7 +108,6 @@ public class EgovRoleManageController {
 	 * @param roleManageVO RoleManageVO
 	 * @param authorManageVO AuthorManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value = "/sec/rmt/EgovRole.do")
 	public String selectRole(@RequestParam("roleCode") String roleCode,
@@ -141,7 +132,6 @@ public class EgovRoleManageController {
 	 * 롤 등록화면 이동
 	 * @param authorManageVO AuthorManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping("/sec/rmt/EgovRoleInsertView.do")
 	public String insertRoleView(final RoleManageVO roleManageVO,
@@ -160,7 +150,6 @@ public class EgovRoleManageController {
 	 * @param comDefaultCodeVO ComDefaultCodeVO
 	 * @param codeId String
 	 * @return List
-	 * @exception Exception
 	 */
 	public List<?> getCmmCodeDetailList(ComDefaultCodeVO comDefaultCodeVO, String codeId)  throws Exception {
     	comDefaultCodeVO.setCodeId(codeId);
@@ -172,7 +161,6 @@ public class EgovRoleManageController {
 	 * @param roleManage RoleManage
 	 * @param roleManageVO RoleManageVO
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/rmt/EgovRoleInsert.do")
 	public String insertRole(@Valid @ModelAttribute("roleManage") RoleManage roleManage,
@@ -213,7 +201,6 @@ public class EgovRoleManageController {
 	 * @param roleManage RoleManage
 	 * @param bindingResult BindingResult
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/rmt/EgovRoleUpdate.do")
 	public String updateRole(final RoleManageVO roleManageVO, @Valid @ModelAttribute("roleManage") RoleManage roleManage,
@@ -245,7 +232,6 @@ public class EgovRoleManageController {
 	 * 불필요한 롤정보를 화면에 조회하여 데이터베이스에서 삭제
 	 * @param roleManage RoleManage
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/rmt/EgovRoleDelete.do")
 	public String deleteRole(final RoleManageVO roleManageVO, @ModelAttribute("roleManage") RoleManage roleManage,
@@ -269,7 +255,6 @@ public class EgovRoleManageController {
 	 * @param roleCodes String
 	 * @param roleManage RoleManage
 	 * @return String
-	 * @exception Exception
 	 */
 	@PostMapping(value = "/sec/rmt/EgovRoleListDelete.do")
 	public String deleteRoleList(@RequestParam("roleCodes") String roleCodes, final RoleManageVO roleManageVO,

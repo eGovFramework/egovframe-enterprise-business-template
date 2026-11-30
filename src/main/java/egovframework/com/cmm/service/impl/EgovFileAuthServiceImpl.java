@@ -39,10 +39,8 @@ public class EgovFileAuthServiceImpl {
 		if (user == null || user.getUniqId() == null) {
 			return false;
 		}
-		if (bbsManageDAO.countArticleByAtchFileIdAndOwner(atchFileId, user.getUniqId()) > 0) {
-			return true;
-		}
-		// 다른 사용자의 게시물에 연결된 첨부파일은 변경할 수 없다.
-		return bbsManageDAO.countArticleByAtchFileId(atchFileId) == 0;
+		// 본인 게시물의 첨부파일만 변경할 수 있다. 다른 사용자의 게시물에 연결됐거나
+		// 어떤 게시물에도 연결되지 않은 첨부파일은 변경할 수 없다.
+		return bbsManageDAO.countArticleByAtchFileIdAndOwner(atchFileId, user.getUniqId()) > 0;
 	}
 }

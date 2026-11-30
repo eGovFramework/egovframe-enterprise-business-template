@@ -16,20 +16,14 @@ import org.slf4j.LoggerFactory;
 /**
  * Base64인코딩/디코딩 방식을 이용한 데이터를 암호화/복호화하는 Business Interface class
  * (비밀번호 암호화는 Spring Security PasswordEncoder(BCrypt)를 사용한다.)
- * @author 공통서비스개발팀 박지욱
- * @since 2009.01.19
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.01.19  박지욱          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.01.19 박지욱 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 박지욱
+ * @since 2009.01.19
  */
 public class EgovFileScrty {
 
@@ -46,7 +40,6 @@ public class EgovFileScrty {
 	 * @param String source 암호화할 파일
 	 * @param String target 암호화된 파일
 	 * @return boolean result 암호화여부 True/False
-	 * @exception Exception
 	 */
 	public static boolean encryptFile(String source, String target) throws Exception {
 
@@ -103,7 +96,6 @@ public class EgovFileScrty {
 	 * @param String source 복호화할 파일
 	 * @param String target 복호화된 파일
 	 * @return boolean result 복호화여부 True/False
-	 * @exception Exception
 	 */
 	public static boolean decryptFile(String source, String target) throws Exception {
 
@@ -156,7 +148,6 @@ public class EgovFileScrty {
 	 *
 	 * @param byte[] data 암호화할 데이터
 	 * @return String result 암호화된 데이터
-	 * @exception Exception
 	 */
 	public static String encodeBinary(byte[] data) throws Exception {
 		if (data == null) {
@@ -171,7 +162,6 @@ public class EgovFileScrty {
 	 *
 	 * @param String data 암호화할 데이터
 	 * @return String result 암호화된 데이터
-	 * @exception Exception
 	 */
 	public static String encode(String data) throws Exception {
 		return encodeBinary(data.getBytes());
@@ -182,7 +172,6 @@ public class EgovFileScrty {
 	 *
 	 * @param String data 복호화할 데이터
 	 * @return String result 복호화된 데이터
-	 * @exception Exception
 	 */
 	public static byte[] decodeBinary(String data) throws Exception {
 		return Base64.decodeBase64(data.getBytes());
@@ -193,7 +182,6 @@ public class EgovFileScrty {
 	 *
 	 * @param String data 복호화할 데이터
 	 * @return String result 복호화된 데이터
-	 * @exception Exception
 	 */
 	public static String decode(String data) throws Exception {
 		return new String(decodeBinary(data));

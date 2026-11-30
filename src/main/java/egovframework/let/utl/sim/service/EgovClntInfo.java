@@ -4,20 +4,14 @@ import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 클라이언트(Client)의 IP주소, OS정보, 웹브라우저정보를 조회하는 Business Interface class
- * @author 공통서비스개발팀 박지욱
- * @since 2009.01.19
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.01.19  박지욱          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.01.19 박지욱 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 박지욱
+ * @since 2009.01.19
  */
 public class EgovClntInfo {
 	
@@ -25,7 +19,6 @@ public class EgovClntInfo {
 	 * 클라이언트(Client)의 IP주소를 조회하는 기능
 	 * @param HttpServletRequest request Request객체
 	 * @return String ipAddr IP주소
-	 * @exception Exception
 	*/
 	public static String getClntIP(HttpServletRequest request) {
 
@@ -38,7 +31,6 @@ public class EgovClntInfo {
 	 * 클라이언트(Client)의 OS 정보를 조회하는 기능
 	 * @param HttpServletRequest request Request객체
 	 * @return String osInfo OS 정보
-	 * @exception Exception
 	
 	public static String getClntOsInfo(HttpServletRequest request) throws Exception {
 	
@@ -58,7 +50,6 @@ public class EgovClntInfo {
 	 * 클라이언트(Client)의 웹브라우저 종류를 조회하는 기능
 	 * @param HttpServletRequest request Request객체
 	 * @return String webKind 웹브라우저 종류
-	 * @exception Exception
 	*/
 	public static String getClntWebKind(HttpServletRequest request) throws Exception {
 		
@@ -101,7 +92,6 @@ public class EgovClntInfo {
 	 * 클라이언트(Client)의 웹브라우저 버전을 조회하는 기능
 	 * @param HttpServletRequest request Request객체
 	 * @return String webVer 웹브라우저 버전
-	 * @exception Exception
 	*/
 	public static String getClntWebVer(HttpServletRequest request) throws Exception {
 		

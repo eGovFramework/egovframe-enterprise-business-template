@@ -24,20 +24,14 @@ import jakarta.validation.Valid;
 
 /**
  * 그룹관리에 관한 controller 클래스를 정의한다.
- * @author 공통서비스 개발팀 이문준
- * @since 2009.06.01
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *   
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.11  이문준          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성 
- *
+ * 2009.03.11 이문준 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스 개발팀 이문준
+ * @since 2009.06.01
  */
 
 @Controller
@@ -60,7 +54,6 @@ public class EgovGroupManageController {
     /**
 	 * 그룹 목록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @RequestMapping("/sec/gmt/EgovGroupListView.do")
     public String selectGroupListView()
@@ -72,7 +65,6 @@ public class EgovGroupManageController {
 	 * 시스템사용 목적별 그룹 목록 조회
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value = "/sec/gmt/EgovGroupList.do")
 	public String selectGroupList(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, Model model)
@@ -102,7 +94,6 @@ public class EgovGroupManageController {
 	 * 검색조건에 따른 그룹정보를 조회
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value = "/sec/gmt/EgovGroup.do")
 	public String selectGroup(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, Model model)
@@ -118,7 +109,6 @@ public class EgovGroupManageController {
     /**
 	 * 그룹 등록화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value="/sec/gmt/EgovGroupInsertView.do")
     public String insertGroupView(Model model)
@@ -188,7 +178,6 @@ public class EgovGroupManageController {
 	 * 불필요한 그룹정보를 화면에 조회하여 데이터베이스에서 삭제
 	 * @param groupManage GroupManage
 	 * @return String
-	 * @exception Exception
 	 */
     @PostMapping(value = "/sec/gmt/EgovGroupDelete.do")
 	public String deleteGroup(final GroupManageVO groupManageVO, @ModelAttribute("groupManage") GroupManage groupManage,
@@ -237,7 +226,6 @@ public class EgovGroupManageController {
     /**
 	 * 그룹팝업 화면 이동
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping("/sec/gmt/EgovGroupSearchView.do")
     public String selectGroupSearchView()
@@ -249,7 +237,6 @@ public class EgovGroupManageController {
 	 * 시스템사용 목적별 그룹 목록 조회
 	 * @param groupManageVO GroupManageVO
 	 * @return String
-	 * @exception Exception
 	 */
     @GetMapping(value = "/sec/gmt/EgovGroupSearchList.do")
 	public String selectGroupSearchList(@ModelAttribute("groupManageVO") GroupManageVO groupManageVO, Model model)

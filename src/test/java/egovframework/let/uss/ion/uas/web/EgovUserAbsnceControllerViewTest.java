@@ -29,8 +29,6 @@ class EgovUserAbsnceControllerViewTest {
 
 	/**
 	 * 사용자부재정보 등록의 입력값 검증이 실패하면 등록 화면으로 되돌아간다.
-	 *
-	 * @throws Exception
 	 */
 	@Test
 	@DisplayName("등록 검증 실패 시 등록 화면으로 되돌아간다")

@@ -27,20 +27,14 @@ import jakarta.validation.Valid;
 
 /**
  * 템플릿 관리를 위한 컨트롤러 클래스
- * @author 공통서비스개발팀 이삼섭
- * @since 2009.03.18
- * @version 1.0
- * @see
  *
  * <pre>
- * << 개정이력(Modification Information) >>
- *
- *   수정일      수정자           수정내용
- *  -------    --------    ---------------------------
- *   2009.03.18  이삼섭          최초 생성
- *   2011.08.31  JJY            경량환경 템플릿 커스터마이징버전 생성
- *
+ * 2009.03.18 이삼섭 최초 생성
+ * 2011.08.31 JJY 경량환경 템플릿 커스터마이징버전 생성
  * </pre>
+ *
+ * @author 공통서비스개발팀 이삼섭
+ * @since 2009.03.18
  */
 @Controller
 public class EgovTemplateManageController {
@@ -56,10 +50,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 템플릿 목록을 조회한다.
-	 *
-	 * @param searchVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/com/selectTemplateInfs.do")
 	public String selectTemplateInfs(HttpServletRequest request, @ModelAttribute("searchVO") TemplateInfVO tmplatInfVO, ModelMap model) {
@@ -94,10 +84,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 템플릿에 대한 상세정보를 조회한다.
-	 *
-	 * @param searchVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/com/selectTemplateInf.do")
 	public String selectTemplateInf(@ModelAttribute("searchVO") TemplateInfVO tmplatInfVO, ModelMap model) {
@@ -117,11 +103,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 템플릿 정보를 등록한다.
-	 *
-	 * @param searchVO
-	 * @param tmplatInfo
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/com/insertTemplateInf.do", method = RequestMethod.POST)
 	public String insertTemplateInf(@ModelAttribute("searchVO") TemplateInfVO searchVO, @Valid @ModelAttribute("templateInf") TemplateInf templateInf, BindingResult bindingResult,
@@ -153,10 +134,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 템플릿 등록을 위한 등록페이지로 이동한다.
-	 *
-	 * @param searchVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/com/addTemplateInf.do")
 	public String addTemplateInf(@ModelAttribute("searchVO") TemplateInfVO searchVO, ModelMap model) {
@@ -173,11 +150,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 템플릿 정보를 수정한다.
-	 *
-	 * @param searchVO
-	 * @param tmplatInfo
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/com/updateTemplateInf.do", method = RequestMethod.POST)
 	public String updateTemplateInf(@ModelAttribute("searchVO") TemplateInfVO tmplatInfVO, @Valid @ModelAttribute("templateInf") TemplateInf templateInf, BindingResult bindingResult,
@@ -212,11 +184,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 템플릿 정보를 삭제한다.
-	 *
-	 * @param searchVO
-	 * @param tmplatInfo
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping(value = "/cop/bbs/deleteTemplateInf.do", method = RequestMethod.POST)
 	public String deleteTemplateInf(@ModelAttribute("searchVO") TemplateInfVO searchVO, @ModelAttribute("tmplatInf") TemplateInf tmplatInf, SessionStatus status, ModelMap model) {
@@ -235,10 +202,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 팝업을 위한 템플릿 목록을 조회한다.
-	 *
-	 * @param searchVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/com/selectTemplateInfsPop.do")
 	public String selectTemplateInfsPop(@ModelAttribute("searchVO") TemplateInfVO tmplatInfVO, @RequestParam Map<String, Object> commandMap, ModelMap model) {
@@ -284,11 +247,6 @@ public class EgovTemplateManageController {
 
 	/**
 	 * 팝업 페이지를 호출한다.
-	 *
-	 * @param userVO
-	 * @param sessionVO
-	 * @param model
-	 * @return
 	 */
 	@RequestMapping("/cop/com/openPopup.do")
 	public String openPopupWindow(@RequestParam Map<String, Object> commandMap, ModelMap model) {

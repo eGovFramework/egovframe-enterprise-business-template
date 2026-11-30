@@ -1,17 +1,4 @@
-<%--
-  Class Name : Sample.jsp 
-  Description : 샘플화면 - 관리용화면샘플(sample)
-  Modification Information
- 
-      수정일         수정자                   수정내용
-    -------    --------    ---------------------------
-     2011.08.31   JJY       경량환경 버전 생성
-     2026.10.27   -         가입일자 기본값 금주(일~토), 링크/등록/삭제 샘플 알림 처리
-     2026.10.27   -         가입일자 readonly 처리, 달력 아이콘 클릭 시 캘린더 표시
- 
-    author   : 실행환경개발팀 JJY
-    since    : 2011.08.31 
---%>
+<%-- Sample.jsp : 샘플화면 - 관리용화면샘플(sample) (2011.08.31 JJY) --%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
 <%@ page import ="egovframework.com.cmm.util.EgovAuthorHelper" %>
 <%@ page import ="java.time.DayOfWeek, java.time.LocalDate, java.time.temporal.TemporalAdjusters" %>
