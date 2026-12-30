@@ -286,10 +286,6 @@
 					<includes>
 						<include>**/*Test.java</include>
 					</includes>
-					<excludes>
-						<!-- DB 연결이 필요한 테스트 -->
-						<exclude>**/*InsertBBSMast*InfTest.java</exclude>
-					</excludes>
 					<!-- 컴파일·운영은 Servlet 5.0, 테스트 실행만 Servlet 6.0 API 사용 -->
 					<classpathDependencyExcludes>
 						<classpathDependencyExclude>jakarta.servlet:jakarta.servlet-api</classpathDependencyExclude>
